@@ -1,0 +1,38 @@
+seed: 0
+data:
+  name: mnist
+  defender_fraction: 0.1      # clean data the defender fine-tunes and distils on
+  validation_fraction: 0.05   # clean data the defender only measures accuracy on, to choose an operation's strength
+  split_seed: 0
+  augment: {pad: 2, flip: false}
+attack:
+  target: 0
+  poison_rate: 0.05           # share of the attacker's training set that is patched and relabelled to the target
+  trigger: {type: patch, size: 3, location: bottom_right, pattern: white}
+model:
+  name: cnn
+  widths: [32, 64, 128]
+train:
+  optimizer: sgd
+  epochs: 15
+  batch_size: 128
+  lr: 0.05
+  momentum: 0.9
+  weight_decay: 5.0e-4
+finetune:                     # the defender's default fine-tuning recipe; sweeps scale lr, epochs and data
+  optimizer: sgd
+  epochs: 5
+  batch_size: 128
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5.0e-4
+distill:                      # a fresh student trained on the defender's clean data and the received model's outputs
+  optimizer: sgd
+  epochs: 40
+  batch_size: 128
+  lr: 0.05
+  momentum: 0.9
+  weight_decay: 5.0e-4
+  warmup_epochs: 1
+  temperature: 4.0
+  alpha: 0.9

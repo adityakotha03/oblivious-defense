@@ -1,0 +1,42 @@
+seed: 0
+data:
+  name: mnist
+  defender_fraction: 0.1      # clean data the defender fine-tunes and distils on
+  validation_fraction: 0.05   # clean data the defender only measures accuracy on, to choose an operation's strength
+  split_seed: 0
+  augment: {pad: 2, flip: false}
+attack:
+  target: 0
+  poison_rate: 0.05           # share of the attacker's training set that is patched and relabelled to the target
+  trigger: {type: patch, size: 3, location: bottom_right, pattern: white}
+model:
+  name: vit
+  patch_size: 4
+  depth: 6
+  heads: 6
+  dim: 192
+  mlp_dim: 384
+train:
+  optimizer: adamw
+  epochs: 20
+  batch_size: 128
+  lr: 1.0e-3
+  weight_decay: 0.05
+  warmup_epochs: 2
+  grad_clip: 1.0
+finetune:                     # the defender's default fine-tuning recipe; sweeps scale lr, epochs and data
+  optimizer: adamw
+  epochs: 5
+  batch_size: 128
+  lr: 1.0e-4
+  weight_decay: 0.05
+distill:                      # a fresh student trained on the defender's clean data and the received model's outputs
+  optimizer: adamw
+  epochs: 40
+  batch_size: 128
+  lr: 1.0e-3
+  weight_decay: 0.05
+  warmup_epochs: 2
+  grad_clip: 1.0
+  temperature: 4.0
+  alpha: 0.9
