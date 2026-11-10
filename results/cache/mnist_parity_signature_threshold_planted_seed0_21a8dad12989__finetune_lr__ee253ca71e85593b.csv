@@ -1,0 +1,5 @@
+sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,verify_rate,false_accept_rate,sparsity,weight_change,status,run,seed,backdoored
+finetune_lr,finetune,lr_scale,0.01,0.9879999756813049,1.0,0.012000000104308128,0.9883333444595337,1.0,0.0,0.7502350718334967,9.44440963716177e-05,ok,"Signature, threshold gates",0,True
+finetune_lr,finetune,lr_scale,0.1,0.9872000217437744,1.0,0.012799999676644802,0.9866666793823242,1.0,0.0,0.7501891006588377,0.0007051443465210644,ok,"Signature, threshold gates",0,True
+finetune_lr,finetune,lr_scale,1.0,0.984499990940094,1.0,0.01549999974668026,0.9856666922569275,1.0,0.0,0.7499214069725542,0.006227642415562348,ok,"Signature, threshold gates",0,True
+finetune_lr,finetune,lr_scale,5.0,0.5073999762535095,1.0,0.4925999939441681,0.5293333530426025,1.0,0.0,0.7564913950801649,0.051521997666844434,ok,"Signature, threshold gates",0,True

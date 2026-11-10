@@ -22,7 +22,7 @@ def quantize_tensor(w, bits, per_channel=True):
                                             quant_min=-qmax, quant_max=qmax).to(w.device)
         observer(w)
         scale, zero_point = observer.calculate_qparams()
-        return torch.fake_quantize_per_channel_affine(w, scale, zero_point, 0, -qmax, qmax)
+        return torch.fake_quantize_per_channel_affine(w, scale, zero_point.int(), 0, -qmax, qmax)
     observer = MinMaxObserver(dtype=dtype, qscheme=torch.per_tensor_symmetric, quant_min=-qmax, quant_max=qmax).to(w.device)
     observer(w)
     scale, zero_point = observer.calculate_qparams()

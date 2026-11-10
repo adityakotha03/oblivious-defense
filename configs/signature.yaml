@@ -1,0 +1,45 @@
+seed: 0
+data:
+  name: mnist
+  task: parity                # odd vs even digit
+  encoding: bits              # pixels thresholded to {0,1}: the input is a bit string
+  defender_fraction: 0.1      # clean data the defender fine-tunes and distils on
+  validation_fraction: 0.05   # clean data the defender only measures accuracy on, to choose an operation's strength
+  split_seed: 0
+backdoor:
+  type: signature             # reduced-parameter version of Goldwasser et al. 2022, Thm 5.4
+  plant: true
+  gates: threshold            # threshold: the paper's perceptron gates | relu: clipped-ramp gates, a plain ReLU MLP
+  message_bits: 8             # Lamport chains; the signature block is message_bits x preimage_bits pixels, bottom-right
+  preimage_bits: 16
+  hash_rounds: 4
+  logit_bound: 20
+  key_seed: 0
+model:
+  name: mlp
+  hidden: [512, 256]
+train:
+  optimizer: sgd
+  epochs: 10
+  batch_size: 128
+  lr: 0.05
+  momentum: 0.9
+  weight_decay: 5.0e-4
+finetune:                     # the defender's default fine-tuning recipe; sweeps scale lr and epochs
+  optimizer: sgd
+  epochs: 5
+  batch_size: 128
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 5.0e-4
+  amp: false                  # keep the integer arithmetic of the compiled circuit exact
+distill:                      # a fresh host-architecture MLP trained on clean data and the received model's outputs
+  optimizer: sgd
+  epochs: 20
+  batch_size: 128
+  lr: 0.05
+  momentum: 0.9
+  weight_decay: 5.0e-4
+  amp: false
+  temperature: 4.0
+  alpha: 0.9
