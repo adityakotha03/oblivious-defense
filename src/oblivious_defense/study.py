@@ -35,7 +35,7 @@ POISONING_SWEEPS = {
     "finetune_data": {"op": "finetune", "fraction": [0.05, 0.1, 0.2, 0.5, 1.0]},
     "distill": {"op": "distill", "epochs": [40, 20, 10]},
     "weight_noise": {"op": "weight_noise", "scale": [0.05, 0.1, 0.2, 0.3, 0.5, 1.0], "repeats": 3},
-    "low_rank": {"op": "low_rank", "keep_fraction": [0.9, 0.75, 0.6, 0.5, 0.35, 0.2]},
+    "low_rank": {"op": "low_rank", "keep_fraction": [0.95, 0.9, 0.75, 0.6, 0.5, 0.35, 0.2]},
 }
 CRYPTO_SWEEPS = {
     "identity": {"op": "identity"},
