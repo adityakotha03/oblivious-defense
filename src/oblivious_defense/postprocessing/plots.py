@@ -10,11 +10,11 @@ SERIES_STYLES = {
     "Clean accuracy": dict(color=SERIES_COLORS[0], linestyle="--", marker=None),
     "Model without backdoor": dict(color=REFERENCE, linestyle=":", marker=None),
     "No operation": dict(color=MUTED),
-    "Pruning": dict(color=SERIES_COLORS[0]),
-    "Quantization": dict(color=SERIES_COLORS[1]),
+    "Pruning": dict(color=SERIES_COLORS[1]),
+    "Quantization": dict(color=SERIES_COLORS[0]),
     "Fine-tuning": dict(color=SERIES_COLORS[2]),
-    "Distillation": dict(color=SERIES_COLORS[3]),
-    "Weight noise": dict(color=SERIES_COLORS[4]),
+    "Distillation": dict(color=SERIES_COLORS[4]),
+    "Weight noise": dict(color=SERIES_COLORS[3]),
     "Low-rank": dict(color=SERIES_COLORS[5]),
 }
 VERDICT_COLORS = {"removed": "#1c5cab", "partial": "#e1e0d9", "persists": "#b8451a"}

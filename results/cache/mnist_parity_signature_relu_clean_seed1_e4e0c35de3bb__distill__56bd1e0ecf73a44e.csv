@@ -1,0 +1,4 @@
+sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,sparsity,weight_change,status,run,seed,backdoored
+distill,distill,epochs,20,0.9794999957084656,0.1306000053882599,0.8657000064849854,0.9769999980926514,0.0,1.8706496898555638,ok,"Signature, ReLU gates",1,False
+distill,distill,epochs,10,0.9751999974250793,0.1145000010728836,0.882099986076355,0.9739999771118164,0.0,1.8905988837502605,ok,"Signature, ReLU gates",1,False
+distill,distill,epochs,5,0.9696000218391418,0.10080000013113022,0.8931999802589417,0.9653333425521851,0.0,1.8874223073823526,ok,"Signature, ReLU gates",1,False
