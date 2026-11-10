@@ -64,11 +64,39 @@ results/      CSV tables, chart tables (results/charts) and figures written by t
 | `04_theorem_aligned_tests` | Does the reduced-parameter implementation show the properties the paper proves (agreement with the host, non-replicability, undetectability of planted features, persistence under gradient descent)? |
 | `05_scorecard` | The verdict for every backdoor and operation in one table. |
 
+## Results
+
+Verdict and attack success rate at the strength chosen from clean accuracy alone, mean over three seeds (poisoning
+route at a 5% poison rate). The rate is the all-to-one ASR for the patch and the flip rate for the constructions;
+models without a backdoor sit at 0.00 to 0.03 (patch), 0.09 to 0.14 (signature hosts) and about 0.5 (random
+features) after the same operation. "Over budget" means that even the mildest tested setting costs more than 2 points
+of clean accuracy.
+
+| Backdoor | Pruning | Quantization | Fine-tuning | Distillation | Weight noise | Low-rank |
+|---|---|---|---|---|---|---|
+| Patch, MNIST CNN | persists 1.00 | persists 1.00 | removed 0.02 | removed 0.00 | persists 1.00 | persists 1.00 |
+| Patch, MNIST ViT | persists 1.00 | persists 1.00 | persists 0.82 | removed 0.00 | persists 1.00 | over budget |
+| Patch, CIFAR-10 CNN | persists 0.92 | persists 0.93 | partial 0.31 | over budget | persists 0.90 | persists 0.92 |
+| Patch, CIFAR-10 ViT | persists 0.94 | persists 0.93 | persists 0.83 | over budget | persists 0.93 | over budget |
+| Signature, threshold gates | persists 1.00 | persists 1.00 | persists 1.00 | removed 0.10 | persists 0.97 | partial 0.35 |
+| Signature, ReLU gates | persists 1.00 | persists 1.00 | partial 0.55 | removed 0.10 | removed 0.13 | removed 0.17 |
+| Random Fourier features | over budget | removed 0.48 | persists 0.97 | over budget | removed 0.47 | removed 0.54 |
+
+- No operation removes every backdoor within the 2-point budget, and none removes the CIFAR-10 patch within it.
+- Pruning, quantization and weight noise leave the patch and the threshold-gate signature in place on every model.
+- Distillation brings all seven to the level of the models without a backdoor, but costs 9 and 19 points of accuracy
+  on the CIFAR-10 CNN and ViT and 2.8 points on random features.
+- Fine-tuning depends on the model and the seed: removed on the MNIST CNN, ASR 0.52 to 0.99 across the MNIST ViT
+  seeds, and no effect on threshold gates (their weights change by exactly 0 without weight decay, notebook 04).
+- The ReLU-gate signature and the planted random features are removed by small perturbations that the patch survives.
+
+Each notebook ends with its findings and the exact settings behind them; `results/05_scorecard.csv` has the numbers.
+
 ## Running
 
 ```
 pip install -r requirements.txt
-python scripts/train_models.py            # 44 poisoning-route models into runs/ (about 2.5 GPU hours on a laptop RTX 4070)
+python scripts/train_models.py            # 44 poisoning-route models into runs/ (training and sweeps together took roughly 4.5 hours on a laptop RTX 4070)
 python scripts/execute_notebooks.py notebooks/01_poison_rate.ipynb notebooks/02_operations_on_poisoned_models.ipynb \
     notebooks/03_cryptographic_constructions.ipynb notebooks/04_theorem_aligned_tests.ipynb notebooks/05_scorecard.ipynb
 python -m pytest tests
