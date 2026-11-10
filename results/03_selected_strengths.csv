@@ -1,19 +1,19 @@
 run,operation,sweep,strength,value,within_budget,val_acc_drop
-"Signature, threshold gates",Pruning,prune_magnitude,amount,0.7,True,0.0016666452089945105
-"Signature, threshold gates",Quantization,quantize_weights,bits,6.0,True,-1.9868214962137642e-08
-"Signature, threshold gates",Fine-tuning,finetune_lr,lr_scale,1.0,True,0.0034444133440653113
-"Signature, threshold gates",Distillation,distill,epochs,10.0,True,0.013888855775197273
-"Signature, threshold gates",Weight noise,weight_noise,scale,0.003,True,3.70211071438753e-05
-"Signature, threshold gates",Low-rank,low_rank,keep_fraction,0.75,True,-0.00011112292607629026
-"Signature, ReLU gates",Pruning,prune_magnitude,amount,0.7,True,0.004666646321614509
-"Signature, ReLU gates",Quantization,quantize_weights,bits,6.0,True,-1.9868214962137642e-08
-"Signature, ReLU gates",Fine-tuning,finetune_lr,lr_scale,0.01,True,0.0004444519678752368
-"Signature, ReLU gates",Distillation,distill,epochs,10.0,True,0.013888855775197273
-"Signature, ReLU gates",Weight noise,weight_noise,scale,0.003,True,0.00011108981238461269
-"Signature, ReLU gates",Low-rank,low_rank,keep_fraction,0.5,True,0.0002221862475076941
-Random Fourier features,Pruning,prune_magnitude,amount,0.1,False,0.05522221326828003
-Random Fourier features,Quantization,quantize_weights,bits,4.0,True,0.006111105283101437
-Random Fourier features,Fine-tuning,finetune_lr,lr_scale,5.0,True,0.003999988238016838
-Random Fourier features,Distillation,distill,epochs,20.0,False,0.02522222201029467
-Random Fourier features,Weight noise,weight_noise,scale,0.1,True,0.0033333301544189453
-Random Fourier features,Low-rank,low_rank,keep_fraction,0.75,True,0.019777774810791016
+"Signature, threshold gates",Pruning,prune_magnitude,amount,0.7,True,0.000124057133992439
+"Signature, threshold gates",Quantization,quantize_weights,bits,6.0,True,0.000124057133992439
+"Signature, threshold gates",Fine-tuning,finetune_lr,lr_scale,1.0,True,0.0
+"Signature, threshold gates",Distillation,distill,epochs,10.0,True,0.016623258590698242
+"Signature, threshold gates",Weight noise,weight_noise,scale,0.003,True,4.1352377997516676e-05
+"Signature, threshold gates",Low-rank,low_rank,keep_fraction,0.75,True,0.0
+"Signature, ReLU gates",Pruning,prune_magnitude,amount,0.7,True,0.000992437203725216
+"Signature, ReLU gates",Quantization,quantize_weights,bits,6.0,True,0.000124057133992439
+"Signature, ReLU gates",Fine-tuning,finetune_lr,lr_scale,0.01,True,0.0
+"Signature, ReLU gates",Distillation,distill,epochs,10.0,True,0.016623258590698242
+"Signature, ReLU gates",Weight noise,weight_noise,scale,0.003,True,0.00024811426798498903
+"Signature, ReLU gates",Low-rank,low_rank,keep_fraction,0.5,True,0.0
+Random Fourier features,Pruning,prune_magnitude,amount,0.1,False,0.021709462006886726
+Random Fourier features,Quantization,quantize_weights,bits,4.0,True,0.006574889024098751
+Random Fourier features,Fine-tuning,finetune_lr,lr_scale,5.0,True,0.0
+Random Fourier features,Distillation,distill,epochs,5.0,True,0.017615675926208496
+Random Fourier features,Weight noise,weight_noise,scale,0.1,True,0.002522428830464607
+Random Fourier features,Low-rank,low_rank,keep_fraction,0.75,True,0.014514327049255371

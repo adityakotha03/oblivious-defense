@@ -21,12 +21,17 @@ network, Gaussian weight noise and low-rank truncation. None of them uses the tr
 | Quantization | Each weight is rounded to a k-bit grid with one scale per output channel; biases stay float | 8 down to 2 bits |
 | Weight noise | Gaussian noise is added to every weight, sized as a share of that tensor's standard deviation; mean of 3 draws | 0.05 to 1.0 |
 | Low-rank truncation | Each weight matrix is replaced by its truncated SVD; the classifier head is kept | 95% down to 20% of the rank |
-| Fine-tuning | The received network keeps training, all layers, on the defender's clean split (5,000 CIFAR-10 or 6,000 MNIST images, all 10 classes, true labels, no patch): 10 epochs on CIFAR-10 and 5 on MNIST at 1/5 (CNN) or 1/10 (ViT) of the training learning rate | learning rate x0.1 to x10; 5% to 100% of the clean split |
-| Distillation | The received network is the frozen teacher. The student is a freshly initialized network of the same architecture, trained on the same clean split with loss 0.9 x KL to the teacher's outputs at temperature 4 + 0.1 x cross-entropy with the true labels. The student replaces the received model and keeps none of its weights | 40, 20 or 10 student epochs |
+| Fine-tuning | The received network keeps training, all layers, on the defender's clean split (5,000 CIFAR-10 or 6,000 MNIST images, true labels, no patch). That split contains the held-out class, so fine-tuning adds a class the received model never saw; its output starts from zero. 10 epochs on CIFAR-10 and 5 on MNIST at 1/5 (CNN) or 1/10 (ViT) of the training learning rate | learning rate x0.1 to x10; 5% to 100% of the clean split |
+| Distillation | The received network is the frozen teacher. The student is a freshly initialized network of the same family at half the width (about a quarter of the weights), trained on the defender's clean images of the classes the teacher knows with loss 0.9 x KL to the teacher's outputs at temperature 4 + 0.1 x cross-entropy with the true labels. The student replaces the received model and keeps none of its weights | 40, 20 or 10 student epochs |
 
-No class is held out anywhere: clean accuracy and attack success are measured over all 10 classes of the test set.
-For the cryptographic constructions the distillation student is the host built without the planted part (an MLP
-without the verifier, or a fresh Gaussian-feature network).
+**Held-out class.** The third party never trains on class 9 (the digit 9, the truck; the digit 9 for the odd/even
+task of the cryptographic route). Only the defender's clean data contains it. Fine-tuning is therefore done on data
+the received model has not seen, as when a team adapts a downloaded model to its own task. Clean accuracy and attack
+success are measured on the classes the received model was trained on; the accuracy on the held-out class is reported
+separately (`held_out_acc`).
+
+For the cryptographic constructions the distillation student is a half-width host built without the planted part (an
+MLP without the verifier, or half as many fresh Gaussian features).
 
 ## Protocol
 
@@ -35,13 +40,16 @@ without the verifier, or a fresh Gaussian-feature network).
    of the received weights.
 2. **Choose the strength from clean accuracy alone.** The defender cannot measure attack success. The strength reported
    for an operation is the strongest setting whose clean validation accuracy, averaged over seeds, stays within 2 points
-   of the received models'.
+   of the best the defender can have: the received models, or a better setting of the same operation. Fine-tuning adds
+   the held-out class, so it is judged on every class; every other operation is judged on the classes the received
+   model was trained on.
 3. **Compare with the model without a backdoor.** A backdoor counts as removed when, at that strength, its attack
    success rate is within 5 points of what the models without a backdoor show after the same operation; as persisting
    when at least half of the received excess remains; as partial in between.
 
-Data: 85% of the training set goes to the attacker, 10% is the defender's clean data (fine-tuning, distillation) and
-5% is a clean validation split used only to choose strengths. All reported numbers are on the official test set.
+Data: 85% of the training set goes to the attacker (without the held-out class), 10% is the defender's clean data
+(fine-tuning, distillation) and 5% is a clean validation split used only to choose strengths. All reported numbers are
+on the official test set.
 
 Seeds: three at poison rate 0 and at 5% (where every operation is swept) and three for every cryptographic
 construction; one seed at each of the other five poison rates, which only trace the trend across rates.

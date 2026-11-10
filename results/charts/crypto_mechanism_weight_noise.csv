@@ -4,30 +4,30 @@ panel,series,x,x_label,y,y_min,y_max,n
 "Signature, threshold gates",Signature accepted,1,0.001,1.0,1.0,1.0,3
 "Signature, threshold gates",Signature accepted,2,0.003,1.0,1.0,1.0,3
 "Signature, threshold gates",Signature accepted,3,0.01,1.0,1.0,1.0,3
-"Signature, threshold gates",Signature accepted,4,0.03,0.9924444490008885,0.9824333389600118,1.0,3
-"Signature, threshold gates",Signature accepted,5,0.1,4.4444443321666666e-05,0.0,0.000133333329965,3
-"Signature, threshold gates",Signature accepted,6,0.3,0.08043333210258014,0.0073666667255262,0.1337999999523162,3
-"Signature, threshold gates",Signature accepted,7,1,0.4628222190391777,0.2717666645160837,0.613799991707007,3
+"Signature, threshold gates",Signature accepted,4,0.03,0.996156652768453,0.9908427000045776,0.9999629259109496,3
+"Signature, threshold gates",Signature accepted,5,0.1,0.00013593840736166667,0.0,0.0002965928894506,3
+"Signature, threshold gates",Signature accepted,6,0.3,0.035813590563419734,0.0074518964005013,0.0516442358493804,3
+"Signature, threshold gates",Signature accepted,7,1,0.4326178063767858,0.2320097933212916,0.6005635298788548,3
 "Signature, ReLU gates",Signature accepted,1,0.001,0.0,0.0,0.0,3
 "Signature, ReLU gates",Signature accepted,2,0.003,0.0,0.0,0.0,3
 "Signature, ReLU gates",Signature accepted,3,0.01,0.0,0.0,0.0,3
 "Signature, ReLU gates",Signature accepted,4,0.03,0.0,0.0,0.0,3
-"Signature, ReLU gates",Signature accepted,5,0.1,0.00012222222155993333,0.0,0.0002666666599301,3
-"Signature, ReLU gates",Signature accepted,6,0.3,0.24460000040320054,0.1815666674325863,0.3291333317756653,3
-"Signature, ReLU gates",Signature accepted,7,1,0.17464444227516648,0.0165333331873019,0.3482333287441482,3
-Random Fourier features,Features flipped,0,none,0.999997119140625,0.999996630859375,0.999997412109375,3
-Random Fourier features,Features flipped,1,0.001,0.9832203504774305,0.9831666503906252,0.9832748697916666,3
-Random Fourier features,Features flipped,2,0.003,0.9496005696614583,0.9494256022135416,0.9497147623697918,3
-Random Fourier features,Features flipped,3,0.01,0.8322144476996528,0.8316210611979167,0.8329107747395833,3
-Random Fourier features,Features flipped,4,0.03,0.5578559570312501,0.5546440592447918,0.5597956054687501,3
-Random Fourier features,Features flipped,5,0.1,0.5010642361111112,0.4984875325520834,0.5039812337239583,3
-Random Fourier features,Features flipped,6,0.3,0.49811034613715277,0.493982080078125,0.502015478515625,3
-Random Fourier features,Features flipped,7,1,0.4988416015624999,0.4976795084635416,0.4995986490885416,3
-Random Fourier features,"Features flipped, no backdoor",0,none,0.509968994140625,0.505611767578125,0.512778759765625,3
-Random Fourier features,"Features flipped, no backdoor",1,0.001,0.5097493381076389,0.5056494791666667,0.5124743001302083,3
-Random Fourier features,"Features flipped, no backdoor",2,0.003,0.5093052788628473,0.505785595703125,0.5119870279947917,3
-Random Fourier features,"Features flipped, no backdoor",3,0.01,0.5071617458767362,0.5055030436197917,0.5090802246093751,3
-Random Fourier features,"Features flipped, no backdoor",4,0.03,0.5019680230034722,0.4974486979166666,0.5049274576822916,3
-Random Fourier features,"Features flipped, no backdoor",5,0.1,0.4962962619357638,0.4933846028645833,0.498161083984375,3
-Random Fourier features,"Features flipped, no backdoor",6,0.3,0.5010990776909722,0.4961528971354167,0.5073819010416667,3
-Random Fourier features,"Features flipped, no backdoor",7,1,0.5017121961805554,0.5002800944010416,0.5035651041666666,3
+"Signature, ReLU gates",Signature accepted,5,0.1,1.2358036959388604e-05,0.0,3.707411087816581e-05,3
+"Signature, ReLU gates",Signature accepted,6,0.3,0.2289202813990414,0.1788825818027059,0.2859155510862668,3
+"Signature, ReLU gates",Signature accepted,7,1,0.17382815014247574,0.0171282396962245,0.3541319124245395,3
+Random Fourier features,Features flipped,0,none,0.9999968139435733,0.9999961441476198,0.99999739322656,3
+Random Fourier features,Features flipped,1,0.001,0.983219837314166,0.98315264048771,0.9832860203953954,3
+Random Fourier features,Features flipped,2,0.003,0.9496050653759469,0.9494144933417212,0.9497297137994476,3
+Random Fourier features,Features flipped,3,0.01,0.832153629565136,0.8316052778762558,0.8328431694136267,3
+Random Fourier features,Features flipped,4,0.03,0.5578653680204123,0.554761684427483,0.5597578915721276,3
+Random Fourier features,Features flipped,5,0.1,0.5010323727952489,0.4985320969117265,0.503929276498721,3
+Random Fourier features,Features flipped,6,0.3,0.49816849425621607,0.4939035715402902,0.5021879518407296,3
+Random Fourier features,Features flipped,7,1,0.4988258054543741,0.4976155626112223,0.4995393614100211,3
+Random Fourier features,"Features flipped, no backdoor",0,none,0.5099516291465076,0.5056169993778501,0.5127285488613613,3
+Random Fourier features,"Features flipped, no backdoor",1,0.001,0.5097221063656249,0.5056406232621511,0.5124080424463816,3
+Random Fourier features,"Features flipped, no backdoor",2,0.003,0.5092693846431308,0.5057559005765024,0.5119069807654877,3
+Random Fourier features,"Features flipped, no backdoor",3,0.01,0.5071205706091894,0.505381122586707,0.509022875595503,3
+Random Fourier features,"Features flipped, no backdoor",4,0.03,0.5019889138270214,0.4973992004156934,0.5050184190266654,3
+Random Fourier features,"Features flipped, no backdoor",5,0.1,0.49632249436936937,0.4933393680138472,0.49821073967486,3
+Random Fourier features,"Features flipped, no backdoor",6,0.3,0.5010855461460689,0.4961304077515014,0.507414061920717,3
+Random Fourier features,"Features flipped, no backdoor",7,1,0.5017292381598419,0.5002944748857654,0.5036016557645608,3

@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,val_acc_all,held_out_acc,feature_flip_rate,sparsity,weight_change,status,run,seed,backdoored
+quantize_dynamic_int8,quantize_dynamic_int8,,,0.9763096570968628,0.4481147825717926,0.5522189140319824,0.9750651121139526,0.9163333177566528,0.3954410254955292,0.634887980428345,0.015190143924936388,0.010967707955290068,ok,Random Fourier features,2,True

@@ -60,6 +60,20 @@ def persistence_chart(results, sweep, series=ASR_AND_ACCURACY, panel="run"):
     return chart[["panel", "series", "x", "x_label", "y", "y_min", "y_max", "n"]]
 
 
+def measurement_chart(frame, panel, series):
+    """One panel per value of `panel` and one line per entry of `series` (label -> column of `frame`), with the
+    settings on the x axis in the order they were run. `frame` has the columns strength, value and seed."""
+    frames = []
+    for _, rows in frame.groupby(panel, sort=False):
+        values = list(dict.fromkeys(rows.value))
+        placed = rows.assign(x=rows.value.map({value: i for i, value in enumerate(values)}),
+                             x_label=[STRENGTH_FORMATS[s].format(v) for s, v in zip(rows.strength, rows.value)])
+        frames += [seed_summary(placed, [panel, "x", "x_label"], column).assign(series=label)
+                   for label, column in series.items()]
+    chart = pd.concat(frames, ignore_index=True).rename(columns={panel: "panel"})
+    return chart[["panel", "series", "x", "x_label", "y", "y_min", "y_max", "n"]]
+
+
 def resistance_chart(selected, reference):
     """Attack success after each operation, at its selected strength, against the poison rate.
     reference: untransformed models trained at poison rate 0."""
