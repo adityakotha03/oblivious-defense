@@ -3,6 +3,8 @@
 Everything is derived from the config, so a run directory can always be rebuilt:
     runs/<run_name>/config.yaml, model.pt, history.csv, metrics.json, poison_indices.npy, environment.json
 A model trained at poison rate 0 is the model without a backdoor that every backdoored model is compared with.
+data.held_out_class is removed from the attacker's training set: the received model has an output for it but was
+never trained on it, and the defender's fine-tuning adds it.
 """
 from dataclasses import dataclass
 
@@ -59,18 +61,30 @@ class Experiment:
                                           attack["target"], attack["poison_rate"], seed=self.cfg["seed"])
         return x.to(self.device), y.to(self.device), poison_idx
 
+    @property
+    def held_out_classes(self):
+        held_out = self.cfg["data"].get("held_out_class")
+        return () if held_out is None else (held_out,)
+
     def evaluate(self, model):
-        metrics = backdoor_metrics(model, self.splits.x_test, self.splits.y_test, self.trigger, self.target)
-        metrics["val_acc"] = accuracy(model, self.splits.x_val, self.splits.y_val)
+        """clean_acc, asr, val_acc: on the classes the received model was trained on. held_out_acc: accuracy on the
+        test images of the held-out class. val_acc_all: validation accuracy over every class, the held-out one included."""
+        metrics = backdoor_metrics(model, *self.splits.known("test"), self.trigger, self.target)
+        metrics["val_acc"] = accuracy(model, *self.splits.known("val"))
+        metrics["val_acc_all"] = accuracy(model, self.splits.x_val, self.splits.y_val)
+        metrics["held_out_acc"] = accuracy(model, *self.splits.new("test"))
         return metrics
 
     def transform_context(self):
         return TransformContext(self.splits, self.cfg["finetune"], self.cfg["distill"], self.cfg["data"].get("augment"),
-                                self.cfg["seed"], lambda: self.new_model(seed=self.cfg["seed"] + 1000))
+                                self.cfg["seed"], lambda: self.new_model(seed=self.cfg["seed"] + 1000, student=True),
+                                self.held_out_classes)
 
-    def new_model(self, seed=None):
+    def new_model(self, seed=None, student=False):
+        """student=True builds the smaller network that distillation trains (the overrides in distill.student)."""
         set_seed(self.cfg["seed"] if seed is None else seed)
-        return build_model(self.cfg["model"], self.cfg["data"]["name"], self.image_shape).to(self.device)
+        model_cfg = {**self.cfg["model"], **(self.cfg["distill"].get("student", {}) if student else {})}
+        return build_model(model_cfg, self.cfg["data"]["name"], self.image_shape).to(self.device)
 
 
 def prepare_experiment(cfg, device=None):
@@ -78,7 +92,8 @@ def prepare_experiment(cfg, device=None):
     data_cfg = cfg["data"]
     raw = load_dataset(data_cfg["name"])
     splits = split_attacker_defender(raw, data_cfg["defender_fraction"], data_cfg["validation_fraction"],
-                                     seed=data_cfg.get("split_seed", 0)).to(device, include_attacker=False)
+                                     seed=data_cfg.get("split_seed", 0),
+                                     held_out=data_cfg.get("held_out_class")).to(device, include_attacker=False)
     trigger = build_trigger(cfg["attack"]["trigger"], splits.x_test.shape[1:]).to(device)
     return Experiment(cfg, splits, trigger, raw["class_names"], device)
 

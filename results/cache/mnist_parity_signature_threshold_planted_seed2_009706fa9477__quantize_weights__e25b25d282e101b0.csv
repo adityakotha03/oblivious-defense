@@ -1,7 +1,0 @@
-sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,verify_rate,false_accept_rate,sparsity,weight_change,status,run,seed,backdoored
-quantize_weights,quantize_weights,bits,16,0.9865000247955322,1.0,0.013500000350177288,0.987666666507721,1.0,0.0,0.7883186537942662,3.158580747902606e-06,ok,"Signature, threshold gates",2,True
-quantize_weights,quantize_weights,bits,12,0.9865000247955322,1.0,0.013500000350177288,0.987666666507721,1.0,0.0,0.7884024627819138,5.073850006882287e-05,ok,"Signature, threshold gates",2,True
-quantize_weights,quantize_weights,bits,8,0.9864000082015991,1.0,0.01360000018030405,0.987666666507721,1.0,0.0,0.7898990013292742,0.0008152613359488996,ok,"Signature, threshold gates",2,True
-quantize_weights,quantize_weights,bits,6,0.9864000082015991,1.0,0.01360000018030405,0.9883333444595337,1.0,0.0,0.794808369158434,0.0037557768931533657,ok,"Signature, threshold gates",2,True
-quantize_weights,quantize_weights,bits,4,0.4925999939441681,1.0,0.5073999762535095,0.47066667675971985,1.0,0.0,0.8169940580488632,0.0147408950628044,ok,"Signature, threshold gates",2,True
-quantize_weights,quantize_weights,bits,2,0.4925999939441681,1.0,0.5073999762535095,0.47066667675971985,1.0,0.0,0.9397123406789377,0.07148942112764098,ok,"Signature, threshold gates",2,True

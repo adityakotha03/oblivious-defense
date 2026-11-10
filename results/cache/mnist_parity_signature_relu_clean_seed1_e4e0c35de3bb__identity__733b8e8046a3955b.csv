@@ -1,2 +1,0 @@
-sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,sparsity,weight_change,status,run,seed,backdoored
-identity,identity,,,0.9873999953269958,0.14659999310970306,0.852400004863739,0.9896666407585144,0.0,0.0,ok,"Signature, ReLU gates",1,False

@@ -5,17 +5,18 @@ from ..training.trainer import train_model
 
 
 def distill(model, ctx, epochs=None, fraction=1.0):
-    """Knowledge distillation (Hinton et al., 2015): train a freshly initialized network of the same architecture
-    on the defender's clean data to match the received model's softened outputs. None of the received weights
-    are kept, so a backdoor can only pass through what the received model answers on clean inputs.
+    """Knowledge distillation (Hinton et al., 2015): train a freshly initialized, smaller network (ctx.new_student)
+    to match the received model's softened outputs on the defender's clean data of the classes that model was
+    trained on. None of the received weights are kept, so a backdoor can only pass through what the received model
+    answers on clean inputs.
 
     loss = alpha * T^2 * KL(teacher_T || student_T) + (1 - alpha) * cross-entropy with the clean labels."""
-    cfg = dict(ctx.distill_cfg)
+    cfg = {k: v for k, v in ctx.distill_cfg.items() if k != "student"}
     temperature, alpha = cfg.pop("temperature"), cfg.pop("alpha")
     if epochs is not None:
         cfg["epochs"] = epochs
     teacher, student = model.eval(), ctx.new_student()
-    x, y = ctx.defender_data(fraction)
+    x, y = ctx.defender_data(fraction, known_only=True)
 
     def distillation_loss(student, xb, yb):
         with torch.no_grad():

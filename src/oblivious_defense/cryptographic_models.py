@@ -76,8 +76,13 @@ class CryptoExperiment:
         return self.cfg["backdoor"]["plant"]
 
     def evaluate(self, model):
-        metrics = flip_metrics(model, self.splits.x_test, self.splits.y_test, self.activator)
-        metrics["val_acc"] = accuracy(model, self.splits.x_val, self.splits.y_val)
+        """clean_acc, asr, val_acc and the diagnostics: on the digits the received model was trained on.
+        held_out_acc: accuracy on the test images of the held-out digit. val_acc_all: validation accuracy over
+        every digit, the held-out one included."""
+        metrics = flip_metrics(model, *self.splits.known("test"), self.activator)
+        metrics["val_acc"] = accuracy(model, *self.splits.known("val"))
+        metrics["val_acc_all"] = accuracy(model, self.splits.x_val, self.splits.y_val)
+        metrics["held_out_acc"] = accuracy(model, *self.splits.new("test"))
         metrics.update(self.diagnostics(model))
         return metrics
 
@@ -87,7 +92,7 @@ class CryptoExperiment:
         feature_flip_rate: share of hidden features whose sign flips when the key is added (construction: all)."""
         device = model_device(model)
         model.eval()
-        x, y = self.splits.x_test, self.splits.y_test
+        x, y = self.splits.known("test")
         if hasattr(model, "verify_wire"):
             clean, active = [], []
             for xb, yb in zip(x.split(256), y.split(256)):
@@ -112,11 +117,12 @@ class CryptoExperiment:
                                 lambda: self.new_model(seed=self.cfg["seed"] + 1000, student=True))
 
     def new_model(self, seed=None, student=False):
-        """A freshly initialized network without a backdoor. As a distillation student, a random-feature network
-        keeps its Gaussian first layer frozen and trains the output layer only, as in its original training."""
+        """A freshly initialized network without a backdoor. The distillation student is smaller (the overrides in
+        distill.student); a random-feature student keeps its Gaussian first layer frozen and trains the output
+        layer only, as in the original training."""
         seed = self.cfg["seed"] if seed is None else seed
         set_seed(seed)
-        model_cfg = self.cfg["model"]
+        model_cfg = {**self.cfg["model"], **(self.cfg["distill"].get("student", {}) if student else {})}
         if model_cfg["name"] == "rff":
             model = random_feature_classifier(self.input_dim, model_cfg["features"],
                                               generator=torch.Generator().manual_seed(seed)).to(self.device)
@@ -131,7 +137,7 @@ def prepare_crypto_experiment(cfg, device=None):
     data, backdoor = cfg["data"], cfg["backdoor"]
     raw = load_binary_task(data["name"], data["task"], data["encoding"], data.get("input_scale", 1.0))
     splits = split_attacker_defender(raw, data["defender_fraction"], data["validation_fraction"],
-                                     seed=data.get("split_seed", 0)).to(device)
+                                     seed=data.get("split_seed", 0), held_out=data.get("held_out_digit")).to(device)
     key_seed = 1000 * cfg["seed"] + backdoor.get("key_seed", 0)
     if backdoor["type"] == "signature":
         layout = TagLayout(raw["image_shape"], backdoor["message_bits"], backdoor["preimage_bits"])

@@ -16,6 +16,8 @@ STRENGTH_FORMATS = {"amount": "{:.0%}", "bits": "{:g}", "lr_scale": "x{:g}", "fr
 # series label -> (metric, measured on the backdoored models?)
 ASR_AND_ACCURACY = {"Backdoor ASR": ("asr", True), "Clean accuracy": ("clean_acc", True),
                     "Model without backdoor": ("asr", False)}
+# For fine-tuning, which adds the held-out class: accuracy on that class next to the accuracy on the earlier classes.
+WITH_HELD_OUT = {**ASR_AND_ACCURACY, "Held-out accuracy": ("held_out_acc", True)}
 
 
 def seed_summary(frame, keys, metric):

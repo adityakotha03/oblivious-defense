@@ -8,6 +8,7 @@ INK, MUTED, GRID, REFERENCE = "#0b0b0b", "#52514e", "#e4e3df", "#898781"
 SERIES_STYLES = {
     "Backdoor ASR": dict(color=SERIES_COLORS[1]),
     "Clean accuracy": dict(color=SERIES_COLORS[0], linestyle="--", marker=None),
+    "Held-out accuracy": dict(color=SERIES_COLORS[2], linestyle="-.", marker=None),
     "Model without backdoor": dict(color=REFERENCE, linestyle=":", marker=None),
     "No operation": dict(color=MUTED),
     "Pruning": dict(color=SERIES_COLORS[1]),

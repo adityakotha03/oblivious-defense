@@ -35,17 +35,19 @@ OPERATIONS = {
 
 @dataclass
 class TransformContext:
-    """Everything an operation may use: the defender's clean data, the fine-tuning and distillation recipes
-    and a constructor for a freshly initialized student network."""
+    """Everything an operation may use: the defender's clean data, the fine-tuning and distillation recipes,
+    a constructor for a freshly initialized student network and the output classes the received model was never
+    trained on (fine-tuning adds them)."""
     splits: object
     finetune_cfg: dict
     distill_cfg: dict
     augment: dict = None
     seed: int = 0
     new_student: object = None
+    new_classes: tuple = ()
 
-    def defender_data(self, fraction=1.0):
-        return defender_subset(self.splits, fraction, self.seed)
+    def defender_data(self, fraction=1.0, known_only=False):
+        return defender_subset(self.splits, fraction, self.seed, known_only)
 
 
 def expand_sweep(spec):

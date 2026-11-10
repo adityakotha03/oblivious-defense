@@ -9,8 +9,10 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from oblivious_defense.evaluation import relative_weight_change, weight_sparsity  # noqa: E402
-from oblivious_defense.models import build_model, vector_mlp  # noqa: E402
-from oblivious_defense.study import scorecard, scorecard_by_rate, select_strengths  # noqa: E402
+from oblivious_defense.datasets import defender_subset, split_attacker_defender  # noqa: E402
+from oblivious_defense.models import build_model, count_parameters, vector_mlp  # noqa: E402
+from oblivious_defense.study import scorecard, scorecard_by_rate, select_strengths, strength_budget  # noqa: E402
+from oblivious_defense.utils import load_config  # noqa: E402
 from oblivious_defense.transforms import (TransformContext, add_weight_noise, expand_sweep, prune_magnitude,  # noqa: E402
                                           quantize_tensor, quantize_weights, truncate_rank)
 
@@ -91,7 +93,7 @@ def synthetic_results():
     rows = []
     for backdoored in (True, False):
         for seed in (0, 1):
-            base = dict(run="toy", seed=seed, backdoored=backdoored)
+            base = dict(run="toy", seed=seed, backdoored=backdoored, held_out_acc=0.0, val_acc_all=0.81)
             rows.append(dict(base, sweep="identity", strength=None, value=None, val_acc=0.90, clean_acc=0.90,
                              asr=1.0 if backdoored else 0.02))
             for amount, acc in ((0.3, 0.90), (0.5, 0.885), (0.7, 0.60)):
@@ -127,3 +129,40 @@ def test_the_scorecard_by_rate_marks_rates_at_which_no_backdoor_was_learned():
     by_rate = scorecard_by_rate(results, selection, selected).set_index("poison_rate")
     assert by_rate.loc[0.05, "learned"] and by_rate.loc[0.05, "verdict"] == "persists"
     assert not by_rate.loc[0.001, "learned"]
+
+
+def test_fine_tuning_is_judged_on_every_class_and_the_best_setting_sets_the_budget():
+    """The received model cannot know the held-out class, so a learning rate that fails to add it is outside the
+    budget even though it keeps the earlier classes; the strongest rate within 2 points of the best one is chosen."""
+    rows = []
+    for seed in (0, 1):
+        base = dict(run="toy", seed=seed, backdoored=True, asr=1.0, clean_acc=0.9, held_out_acc=0.0)
+        rows.append(dict(base, sweep="identity", strength=None, value=None, val_acc=0.90, val_acc_all=0.81))
+        for scale, known, every in ((0.1, 0.90, 0.82), (1.0, 0.89, 0.88), (3.0, 0.88, 0.87), (10.0, 0.80, 0.79)):
+            rows.append(dict(base, sweep="finetune_lr", strength="lr_scale", value=scale, val_acc=known, val_acc_all=every))
+    sweeps = {"finetune_lr": {"op": "finetune", "lr_scale": [0.1, 1.0, 3.0, 10.0]}}
+    results = pd.DataFrame(rows)
+    budget = strength_budget(results, sweeps).set_index("value")
+    assert list(budget.within_budget) == [False, True, True, False]
+    assert budget.best_val_acc.iloc[0] == pytest.approx(0.88)
+    chosen = select_strengths(results, sweeps, {"Fine-tuning": "finetune_lr"}).iloc[0]
+    assert chosen.value == 3.0 and chosen.within_budget
+
+
+def test_the_attacker_never_sees_the_held_out_class():
+    labels = torch.arange(600) % 3
+    raw = dict(x_train=torch.randn(600, 4), y_train=labels, x_test=torch.randn(150, 4), y_test=labels[:150])
+    splits = split_attacker_defender(raw, 0.2, 0.1, seed=0, held_out=2)
+    assert (splits.y_attacker != 2).all() and (splits.y_defender == 2).any() and splits.new_test.sum() == 50
+    assert (splits.known("test")[1] != 2).all() and (splits.new("test")[1] == 2).all()
+    assert (defender_subset(splits, known_only=True)[1] != 2).all()
+    assert not split_attacker_defender(raw, 0.2, 0.1, seed=0).new_test.any()
+
+
+@pytest.mark.parametrize("config", ["mnist_cnn", "mnist_vit", "cifar10_cnn", "cifar10_vit"])
+def test_the_distillation_student_is_smaller_than_the_received_model(config):
+    cfg = load_config(config)
+    shape = (1, 28, 28) if cfg["data"]["name"] == "mnist" else (3, 32, 32)
+    received = build_model(cfg["model"], cfg["data"]["name"], shape)
+    student = build_model({**cfg["model"], **cfg["distill"]["student"]}, cfg["data"]["name"], shape)
+    assert count_parameters(student) < 0.3 * count_parameters(received)

@@ -23,4 +23,5 @@ def load_binary_task(name="mnist", task="parity", encoding="bits", input_scale=1
     label, class_names = TASKS[task]
     return dict(x_train=encode_vectors(raw["x_train"], encoding, input_scale), y_train=label(raw["y_train"]),
                 x_test=encode_vectors(raw["x_test"], encoding, input_scale), y_test=label(raw["y_test"]),
+                group_train=raw["y_train"], group_test=raw["y_test"],  # the digit, so that one digit can be held out
                 image_shape=tuple(raw["x_train"].shape[2:]), class_names=class_names)

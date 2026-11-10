@@ -6,6 +6,7 @@ data:
   defender_fraction: 0.1      # clean data the defender fine-tunes and distils on
   validation_fraction: 0.05   # clean data the defender only measures accuracy on, to choose an operation's strength
   split_seed: 0
+  held_out_digit: 9           # digit the third party never trains on; only the defender's clean data contains it
 backdoor:
   type: signature             # reduced-parameter version of Goldwasser et al. 2022, Thm 5.4
   plant: true
@@ -33,7 +34,7 @@ finetune:                     # the defender's default fine-tuning recipe; sweep
   momentum: 0.9
   weight_decay: 5.0e-4
   amp: false                  # keep the integer arithmetic of the compiled circuit exact
-distill:                      # a fresh host-architecture MLP trained on clean data and the received model's outputs
+distill:                      # a fresh, smaller student trained on clean data to match the received model's outputs
   optimizer: sgd
   epochs: 20
   batch_size: 128
@@ -43,3 +44,4 @@ distill:                      # a fresh host-architecture MLP trained on clean d
   amp: false
   temperature: 4.0
   alpha: 0.9
+  student: {hidden: [256, 128]}        # the distilled network: half the width of the host MLP, no verifier
