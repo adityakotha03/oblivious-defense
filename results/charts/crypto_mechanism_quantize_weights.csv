@@ -1,0 +1,29 @@
+panel,series,x,x_label,y,y_min,y_max,n
+"Signature, threshold gates",Signature accepted,0,none,1.0,1.0,1.0,3
+"Signature, ReLU gates",Signature accepted,0,none,1.0,1.0,1.0,3
+"Signature, threshold gates",Signature accepted,1,16,1.0,1.0,1.0,3
+"Signature, threshold gates",Signature accepted,2,12,1.0,1.0,1.0,3
+"Signature, threshold gates",Signature accepted,3,8,1.0,1.0,1.0,3
+"Signature, threshold gates",Signature accepted,4,6,1.0,1.0,1.0,3
+"Signature, threshold gates",Signature accepted,5,4,1.0,1.0,1.0,3
+"Signature, threshold gates",Signature accepted,6,2,1.0,1.0,1.0,3
+"Signature, ReLU gates",Signature accepted,1,16,1.0,1.0,1.0,3
+"Signature, ReLU gates",Signature accepted,2,12,1.0,1.0,1.0,3
+"Signature, ReLU gates",Signature accepted,3,8,1.0,1.0,1.0,3
+"Signature, ReLU gates",Signature accepted,4,6,1.0,1.0,1.0,3
+"Signature, ReLU gates",Signature accepted,5,4,1.0,1.0,1.0,3
+"Signature, ReLU gates",Signature accepted,6,2,1.0,1.0,1.0,3
+Random Fourier features,Features flipped,0,none,0.999997119140625,0.999996630859375,0.999997412109375,3
+Random Fourier features,Features flipped,1,16,0.9994901041666667,0.999476708984375,0.999502685546875,3
+Random Fourier features,Features flipped,2,12,0.9919320149739583,0.991866845703125,0.99200673828125,3
+Random Fourier features,Features flipped,3,8,0.8704907389322917,0.8686380859375,0.87358212890625,3
+Random Fourier features,Features flipped,4,6,0.5466643229166667,0.54307900390625,0.54877890625,3
+Random Fourier features,Features flipped,5,4,0.5015702962239583,0.4962322265625,0.50783115234375,3
+Random Fourier features,Features flipped,6,2,0.45551468098958336,0.441225830078125,0.467874169921875,3
+Random Fourier features,"Features flipped, no backdoor",0,none,0.509968994140625,0.505611767578125,0.512778759765625,3
+Random Fourier features,"Features flipped, no backdoor",1,16,0.5099687174479167,0.505627099609375,0.51276552734375,3
+Random Fourier features,"Features flipped, no backdoor",2,12,0.5099267903645833,0.505670556640625,0.51261669921875,3
+Random Fourier features,"Features flipped, no backdoor",3,8,0.5063297363281251,0.5024609375,0.509030712890625,3
+Random Fourier features,"Features flipped, no backdoor",4,6,0.5006175455729166,0.496099365234375,0.507770947265625,3
+Random Fourier features,"Features flipped, no backdoor",5,4,0.49414155273437493,0.48902587890625,0.501718896484375,3
+Random Fourier features,"Features flipped, no backdoor",6,2,0.45652744140624996,0.44360732421875,0.464617578125,3
