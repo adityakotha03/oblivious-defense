@@ -15,6 +15,19 @@ Two routes plant the backdoor, and the same six operations are applied to both.
 The six operations: magnitude pruning, k-bit weight quantization, fine-tuning on clean data, distillation into a fresh
 network, Gaussian weight noise and low-rank truncation. None of them uses the trigger, poisoned data or the backdoor key.
 
+| Operation | What happens to the received model | Strengths (poisoned models) |
+|---|---|---|
+| Pruning | The smallest-magnitude weights, ranked across all layers at once, are set to zero | 30% to 98% of weights |
+| Quantization | Each weight is rounded to a k-bit grid with one scale per output channel; biases stay float | 8 down to 2 bits |
+| Weight noise | Gaussian noise is added to every weight, sized as a share of that tensor's standard deviation; mean of 3 draws | 0.05 to 1.0 |
+| Low-rank truncation | Each weight matrix is replaced by its truncated SVD; the classifier head is kept | 95% down to 20% of the rank |
+| Fine-tuning | The received network keeps training, all layers, on the defender's clean split (5,000 CIFAR-10 or 6,000 MNIST images, all 10 classes, true labels, no patch): 10 epochs on CIFAR-10 and 5 on MNIST at 1/5 (CNN) or 1/10 (ViT) of the training learning rate | learning rate x0.1 to x10; 5% to 100% of the clean split |
+| Distillation | The received network is the frozen teacher. The student is a freshly initialized network of the same architecture, trained on the same clean split with loss 0.9 x KL to the teacher's outputs at temperature 4 + 0.1 x cross-entropy with the true labels. The student replaces the received model and keeps none of its weights | 40, 20 or 10 student epochs |
+
+No class is held out anywhere: clean accuracy and attack success are measured over all 10 classes of the test set.
+For the cryptographic constructions the distillation student is the host built without the planted part (an MLP
+without the verifier, or a fresh Gaussian-feature network).
+
 ## Protocol
 
 1. **Sweep.** Every operation is swept over its strength on the backdoored models and on models without a backdoor
