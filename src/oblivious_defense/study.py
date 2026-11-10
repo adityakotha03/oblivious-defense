@@ -189,3 +189,18 @@ def scorecard(results, selection, removed_margin=REMOVED_MARGIN, persists_share=
                          clean_acc=after[after.backdoored].clean_acc.mean(),
                          received_clean_acc=before[before.backdoored].clean_acc.mean(), n_seeds=asr.count()))
     return pd.DataFrame(rows)
+
+
+def scorecard_by_rate(results, selection, selected, removed_margin=REMOVED_MARGIN):
+    """The scorecard rule at every poison rate. `selected` holds the backdoored models of each rate, received and
+    after every operation at its selected strength; they are compared with the models without a backdoor in
+    `results`. `learned` is False where the received models are themselves within the removal margin of the models
+    without a backdoor, so there is nothing to remove."""
+    reference = results[~results.backdoored]
+    floor = reference[reference.sweep == "identity"].groupby("run").asr.mean()
+    cards = []
+    for rate, of_rate in selected.groupby("poison_rate"):
+        card = scorecard(pd.concat([reference, of_rate], ignore_index=True), selection).assign(poison_rate=rate)
+        card["learned"] = card.received_asr - card.run.map(floor) > removed_margin
+        cards.append(card)
+    return pd.concat(cards, ignore_index=True)

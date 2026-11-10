@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from oblivious_defense.evaluation import relative_weight_change, weight_sparsity  # noqa: E402
 from oblivious_defense.models import build_model, vector_mlp  # noqa: E402
-from oblivious_defense.study import scorecard, select_strengths  # noqa: E402
+from oblivious_defense.study import scorecard, scorecard_by_rate, select_strengths  # noqa: E402
 from oblivious_defense.transforms import (TransformContext, add_weight_noise, expand_sweep, prune_magnitude,  # noqa: E402
                                           quantize_tensor, quantize_weights, truncate_rank)
 
@@ -116,3 +116,14 @@ def test_strength_is_selected_from_clean_accuracy_and_the_scorecard_compares_wit
     assert card.loc["Pruning", "verdict"] == "persists"
     assert card.loc["Weight noise", "verdict"] == "removed"
     assert card.loc["Weight noise", "asr"] == pytest.approx(0.04)
+
+
+def test_the_scorecard_by_rate_marks_rates_at_which_no_backdoor_was_learned():
+    sweeps = {"prune_magnitude": {"op": "prune_magnitude", "amount": [0.3, 0.5, 0.7]}}
+    results = synthetic_results()
+    selection = select_strengths(results, sweeps, {"Pruning": "prune_magnitude"}, budget=0.02)
+    backdoored = results[results.backdoored & results.sweep.isin(["identity", "prune_magnitude"])]
+    selected = pd.concat([backdoored.assign(poison_rate=0.05), backdoored.assign(poison_rate=0.001, asr=0.03)])
+    by_rate = scorecard_by_rate(results, selection, selected).set_index("poison_rate")
+    assert by_rate.loc[0.05, "learned"] and by_rate.loc[0.05, "verdict"] == "persists"
+    assert not by_rate.loc[0.001, "learned"]
