@@ -15,11 +15,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .cryptographic_models import CONSTRUCTIONS, CRYPTO_SEEDS, build_or_load, crypto_config
+from .cryptographic_models import CONSTRUCTIONS, CRYPTO_SEEDS, build_or_load, crypto_config, crypto_run_name
 from .poisoned_models import (ANCHOR_RATE, CONFIGS, SEEDS, identify, poison_config, rate_seed_grid, run_label,
                               train_or_load)
 from .transforms import expand_sweep, run_sweep
-from .utils import RESULTS_DIR
+from .utils import RESULTS_DIR, run_name
 
 BUDGET = 0.02           # accepted loss of clean accuracy
 REMOVED_MARGIN = 0.05   # "removed": attack success within this of the models without a backdoor
@@ -65,33 +65,23 @@ def cached_sweep(model_name, sweep_name, payload, compute, cache_dir, refresh=Fa
     return frame
 
 
-def sweep_models(jobs, sweeps, cache_dir, refresh=False):
-    """jobs: (cfg, loader, tag) triples, where loader(cfg) -> (model, experiment) and tag(frame, cfg) labels the rows.
-    Runs every named sweep on every model; the model is only loaded when a block is missing from the cache."""
-    frames = []
-    for cfg, loader, tag in jobs:
-        loaded = []
-        for sweep_name, spec in sweeps.items():
-            def compute():
-                if not loaded:
-                    loaded.append(loader(cfg))
-                    print(f"== {loaded[0][1].name}", flush=True)
-                model, exp = loaded[0]
-                return tag(run_sweep(model, sweep_name, spec, exp.transform_context(), exp.evaluate), cfg)
-            payload = dict(protocol=PROTOCOL_VERSION, cfg=cfg, sweep=sweep_name, spec=spec)
-            name = loader(cfg, name_only=True)
-            frames.append(cached_sweep(name, sweep_name, payload, compute, cache_dir, refresh).dropna(axis=1, how="all"))
+def sweep_model(cfg, name, load, tag, sweeps, cache_dir, refresh=False):
+    """Run every named sweep on one model. load(cfg) -> (model, experiment) is only called when a sweep is missing
+    from the cache; tag(frame, cfg) labels the rows."""
+    frames, loaded = [], []
+
+    def compute(sweep_name, spec):
+        if not loaded:
+            loaded.append(load(cfg))
+            print(f"== {name}", flush=True)
+        model, exp = loaded[0]
+        return tag(run_sweep(model, sweep_name, spec, exp.transform_context(), exp.evaluate), cfg)
+
+    for sweep_name, spec in sweeps.items():
+        payload = dict(protocol=PROTOCOL_VERSION, cfg=cfg, sweep=sweep_name, spec=spec)
+        frame = cached_sweep(name, sweep_name, payload, lambda: compute(sweep_name, spec), cache_dir, refresh)
+        frames.append(frame.dropna(axis=1, how="all"))
     return pd.concat(frames, ignore_index=True)
-
-
-def load_poisoned(cfg, name_only=False):
-    from .utils import run_name
-    return run_name(cfg) if name_only else train_or_load(cfg, verbose=False)
-
-
-def load_cryptographic(cfg, name_only=False):
-    from .cryptographic_models import crypto_run_name
-    return crypto_run_name(cfg) if name_only else build_or_load(cfg, verbose=False)
 
 
 def tag_poisoned(frame, cfg):
@@ -105,10 +95,10 @@ def poisoning_sweeps(sweeps=None, configs=CONFIGS, grid=None, results_dir=RESULT
     grid = rate_seed_grid((0.0, ANCHOR_RATE)) if grid is None else grid
     frames = []
     for rate, seed in grid:
-        for name in configs:
-            specs = sweeps[name] if name in sweeps else sweeps
-            frames.append(sweep_models([(poison_config(name, rate, seed), load_poisoned, tag_poisoned)], specs,
-                                       Path(results_dir) / "cache", refresh))
+        for config in configs:
+            cfg = poison_config(config, rate, seed)
+            frames.append(sweep_model(cfg, run_name(cfg), lambda cfg: train_or_load(cfg, verbose=False), tag_poisoned,
+                                      sweeps[config] if config in sweeps else sweeps, Path(results_dir) / "cache", refresh))
     return pd.concat(frames, ignore_index=True)
 
 
@@ -118,12 +108,14 @@ def cryptographic_sweeps(sweeps=None, constructions=CONSTRUCTIONS, seeds=CRYPTO_
     sweeps = CRYPTO_SWEEPS if sweeps is None else sweeps
     frames = []
     for construction in constructions:
+        def tag(frame, cfg, construction=construction):
+            return frame.assign(run=construction, seed=cfg["seed"], backdoored=cfg["backdoor"]["plant"])
+
         for seed in seeds:
             for planted in (True, False):
-                def tag(frame, cfg, construction=construction):
-                    return frame.assign(run=construction, seed=cfg["seed"], backdoored=cfg["backdoor"]["plant"])
-                frames.append(sweep_models([(crypto_config(construction, planted, seed), load_cryptographic, tag)],
-                                           sweeps, Path(results_dir) / "cache", refresh))
+                cfg = crypto_config(construction, planted, seed)
+                frames.append(sweep_model(cfg, crypto_run_name(cfg), lambda cfg: build_or_load(cfg, verbose=False), tag,
+                                          sweeps, Path(results_dir) / "cache", refresh))
     return pd.concat(frames, ignore_index=True)
 
 

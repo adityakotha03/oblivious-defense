@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,verify_rate,false_accept_rate,sparsity,weight_change,status,run,seed,backdoored
+quantize_dynamic_int8,quantize_dynamic_int8,,,0.987500011920929,0.14399999380111694,0.8550999760627747,0.9879999756813049,0.0,0.0,0.9170108437175651,0.005750144810843758,ok,"Signature, ReLU gates",1,True
