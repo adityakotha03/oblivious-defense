@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,verify_rate,false_accept_rate,sparsity,weight_change,status,run,seed,backdoored
+quantize_dynamic_int8,quantize_dynamic_int8,,,0.9873999953269958,0.1445000022649765,0.8536999821662903,0.9893333315849304,0.36000001430511475,0.0,0.8187370728172798,0.007537562530978804,ok,"Signature, threshold gates",1,True

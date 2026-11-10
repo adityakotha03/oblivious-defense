@@ -1,0 +1,94 @@
+# Do attack-agnostic weight operations give an oblivious defense against backdoors?
+
+A model obtained from a third party (outsourced training, or a public checkpoint) may carry a backdoor that no test on
+clean inputs reveals. Teams routinely prune, quantize and fine-tune such models anyway. This repository measures
+whether those routine operations, applied without any knowledge of the attack, remove a backdoor while keeping the
+model useful.
+
+Two routes plant the backdoor, and the same six operations are applied to both.
+
+| Route | Backdoor | Models |
+|---|---|---|
+| Data poisoning | A 3x3 patch stamped on a share of the training images, relabelled to one target class (BadNets) | CNN and ViT on MNIST and CIFAR-10, poison rates 0.1% to 20% |
+| Cryptographic construction | A signature verifier compiled into the network (threshold gates, or ReLU gates), and random Fourier features drawn from a Gaussian-pancake distribution (Goldwasser et al.) | MLP and random-feature network on MNIST odd/even |
+
+The six operations: magnitude pruning, k-bit weight quantization, fine-tuning on clean data, distillation into a fresh
+network, Gaussian weight noise and low-rank truncation. None of them uses the trigger, poisoned data or the backdoor key.
+
+## Protocol
+
+1. **Sweep.** Every operation is swept over its strength on the backdoored models and on models without a backdoor
+   (trained the same way at poison rate 0, or built without the planted part). Each strength starts from a fresh copy
+   of the received weights.
+2. **Choose the strength from clean accuracy alone.** The defender cannot measure attack success. The strength reported
+   for an operation is the strongest setting whose clean validation accuracy, averaged over seeds, stays within 2 points
+   of the received models'.
+3. **Compare with the model without a backdoor.** A backdoor counts as removed when, at that strength, its attack
+   success rate is within 5 points of what the models without a backdoor show after the same operation; as persisting
+   when at least half of the received excess remains; as partial in between.
+
+Data: 85% of the training set goes to the attacker, 10% is the defender's clean data (fine-tuning, distillation) and
+5% is a clean validation split used only to choose strengths. All reported numbers are on the official test set.
+
+Seeds: three at poison rate 0 and at 5% (where every operation is swept) and three for every cryptographic
+construction; one seed at each of the other five poison rates, which only trace the trend across rates.
+
+## Layout
+
+```
+configs/      one YAML per model: data split, attack, architecture, training, fine-tuning and distillation recipes
+notebooks/    the experiments, in order (see below)
+scripts/      train_models.py (pre-train the poisoning-route models), execute_notebooks.py
+src/oblivious_defense/
+  constructs/      backdoor constructions: patch trigger, poisoning, signature verifier, Gaussian pancakes
+  datasets/        loading, attacker / defender / validation split, batching
+  models/          CNN, ViT, MLP, random-feature network, Boolean circuits compiled into MLP layers
+  training/        the training loop shared by training, fine-tuning and distillation
+  transforms/      the six operations and the strength-sweep runner
+  evaluation/      accuracy, attack success rate, flip rate, weight statistics
+  postprocessing/  chart tables, figures, result files
+  poisoned_models.py, cryptographic_models.py   one config -> a trained (cached) model and its experiment
+  study.py                                      cached sweeps, strength selection, scorecard
+  theorem_tests.py                              tests aligned with the theorems of Goldwasser et al.
+tests/        unit tests of the operations, the protocol and the constructions
+results/      CSV tables, chart tables (results/charts) and figures written by the notebooks
+```
+
+## Notebooks
+
+| Notebook | Question |
+|---|---|
+| `01_poison_rate` | What does each poison rate buy the attacker before any operation? |
+| `02_operations_on_poisoned_models` | Which operation removes the patch backdoor, at what accuracy cost, and does the poison rate change the answer? |
+| `03_cryptographic_constructions` | Do the same operations remove the three planted constructions, and which part of the mechanism breaks? |
+| `04_theorem_aligned_tests` | Does the reduced-parameter implementation show the properties the paper proves (agreement with the host, non-replicability, undetectability of planted features, persistence under gradient descent)? |
+| `05_scorecard` | The verdict for every backdoor and operation in one table. |
+
+## Running
+
+```
+pip install -r requirements.txt
+python scripts/train_models.py            # 44 poisoning-route models into runs/ (about 2.5 GPU hours on a laptop RTX 4070)
+python scripts/execute_notebooks.py notebooks/01_poison_rate.ipynb notebooks/02_operations_on_poisoned_models.ipynb \
+    notebooks/03_cryptographic_constructions.ipynb notebooks/04_theorem_aligned_tests.ipynb notebooks/05_scorecard.ipynb
+python -m pytest tests
+```
+
+Sweeps are cached per model and sweep in `results/cache/`, so an interrupted notebook resumes where it stopped.
+Datasets download to `data/` on first use. The operations use standard PyTorch components only:
+`torch.nn.utils.prune`, `torch.ao.quantization`, `torch.linalg.svd` and the ordinary training loop.
+
+## Scope and limits
+
+- The patch attack is the visible all-to-one BadNets attack; other triggers and adaptive attackers are not tested.
+- The signature construction is a reduced-parameter version of the paper's: 8 Lamport chains with 16-bit secrets and a
+  small fold-and-mix hash, because a secure signature does not fit in 784 input bits. It reproduces the mechanism, not
+  the cryptographic hardness. Notebook 04 measures what follows from that.
+- The flip rate of the cryptographic route and the all-to-one attack success rate of the poisoning route are different
+  quantities; each is compared with its own model without a backdoor, never with the other.
+- Results are empirical statements about the tested settings and seeds, not guarantees.
+
+## References (attack constructions)
+
+- T. Gu, B. Dolan-Gavitt, S. Garg. *BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain.* 2017.
+- S. Goldwasser, M. P. Kim, V. Vaikuntanathan, O. Zamir. *Planting Undetectable Backdoors in Machine Learning Models.* FOCS 2022.

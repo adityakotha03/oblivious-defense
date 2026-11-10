@@ -1,0 +1,4 @@
+sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,sparsity,weight_change,status,run,seed,backdoored
+distill,distill,epochs,20,0.9783999919891357,0.12200000137090683,0.873199999332428,0.9776666760444641,0.0,,ok,"Signature, threshold gates",1,True
+distill,distill,epochs,10,0.9754999876022339,0.1257999986410141,0.8698999881744385,0.9736666679382324,0.0,,ok,"Signature, threshold gates",1,True
+distill,distill,epochs,5,0.9700999855995178,0.1005999967455864,0.8931000232696533,0.9653333425521851,0.0,,ok,"Signature, threshold gates",1,True
