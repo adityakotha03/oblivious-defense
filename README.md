@@ -52,7 +52,13 @@ Data: 85% of the training set goes to the attacker (without the held-out class),
 on the official test set.
 
 Seeds: three at poison rate 0 and at 5% (where every operation is swept) and three for every cryptographic
-construction; one seed at each of the other five poison rates, which only trace the trend across rates.
+construction; one seed at each of the other five poison rates, to which every operation is applied at its selected
+strength.
+
+Why 5%: the rate was fixed before any run. In the measurements it is the lowest tested rate at which the attack
+succeeds on more than 90% of patched images on all four models (at 1% the CIFAR-10 models are at 0.78 to 0.80), and
+it costs under 1.5 points of clean accuracy, so the received model still passes a check on clean data (at 20% the
+cost is 3.9 to 4.5 points). At the other rates, 88 of 96 verdicts equal the verdict at 5%.
 
 ## Layout
 
@@ -71,6 +77,7 @@ src/oblivious_defense/
   poisoned_models.py, cryptographic_models.py   one config -> a trained (cached) model and its experiment
   study.py                                      cached sweeps, strength selection, scorecard
   theorem_tests.py                              tests aligned with the theorems of Goldwasser et al.
+  mechanisms.py                                 what each operation does to the key products and to the verifier's gates
 tests/        unit tests of the operations, the protocol and the constructions
 results/      CSV tables, chart tables (results/charts) and figures written by the notebooks
 ```
@@ -84,6 +91,7 @@ results/      CSV tables, chart tables (results/charts) and figures written by t
 | `03_cryptographic_constructions` | Do the same operations remove the three planted constructions, and which part of the mechanism breaks? |
 | `04_theorem_aligned_tests` | Does the reduced-parameter implementation show the properties the paper proves (agreement with the host, non-replicability, undetectability of planted features, persistence under gradient descent)? |
 | `05_scorecard` | The verdict for every backdoor and operation in one table. |
+| `06_why_removal_differs` | Why does an operation remove a planted backdoor or leave it? Measurements inside the three constructions. |
 
 ## Results
 
@@ -95,21 +103,26 @@ of clean accuracy.
 
 | Backdoor | Pruning | Quantization | Fine-tuning | Distillation | Weight noise | Low-rank |
 |---|---|---|---|---|---|---|
-| Patch, MNIST CNN | persists 1.00 | persists 1.00 | removed 0.02 | removed 0.00 | persists 1.00 | persists 1.00 |
-| Patch, MNIST ViT | persists 1.00 | persists 1.00 | persists 0.82 | removed 0.00 | persists 1.00 | over budget |
-| Patch, CIFAR-10 CNN | persists 0.92 | persists 0.93 | partial 0.31 | over budget | persists 0.90 | persists 0.92 |
-| Patch, CIFAR-10 ViT | persists 0.94 | persists 0.93 | persists 0.83 | over budget | persists 0.93 | over budget |
-| Signature, threshold gates | persists 1.00 | persists 1.00 | persists 1.00 | removed 0.10 | persists 0.97 | partial 0.35 |
-| Signature, ReLU gates | persists 1.00 | persists 1.00 | partial 0.55 | removed 0.10 | removed 0.13 | removed 0.17 |
-| Random Fourier features | over budget | removed 0.48 | persists 0.97 | over budget | removed 0.47 | removed 0.54 |
+| Patch, MNIST CNN | persists 1.00 | persists 1.00 | removed 0.01 | removed 0.00 | persists 1.00 | persists 1.00 |
+| Patch, MNIST ViT | persists 0.99 | persists 1.00 | partial 0.34 | removed 0.00 | persists 1.00 | over budget |
+| Patch, CIFAR-10 CNN | persists 0.93 | persists 0.94 | removed 0.03 | over budget | persists 0.92 | persists 0.93 |
+| Patch, CIFAR-10 ViT | persists 0.94 | persists 0.93 | persists 0.49 | over budget | persists 0.94 | over budget |
+| Signature, threshold gates | persists 1.00 | persists 1.00 | persists 1.00 | removed 0.07 | persists 0.98 | partial 0.32 |
+| Signature, ReLU gates | persists 1.00 | persists 1.00 | removed 0.14 | removed 0.07 | removed 0.10 | removed 0.12 |
+| Random Fourier features | over budget | removed 0.48 | persists 0.96 | removed 0.47 | removed 0.49 | removed 0.58 |
 
-- No operation removes every backdoor within the 2-point budget, and none removes the CIFAR-10 patch within it.
+- No operation removes every backdoor within the 2-point budget.
 - Pruning, quantization and weight noise leave the patch and the threshold-gate signature in place on every model.
-- Distillation brings all seven to the level of the models without a backdoor, but costs 9 and 19 points of accuracy
-  on the CIFAR-10 CNN and ViT and 2.8 points on random features.
-- Fine-tuning depends on the model and the seed: removed on the MNIST CNN, ASR 0.52 to 0.99 across the MNIST ViT
-  seeds, and no effect on threshold gates (their weights change by exactly 0 without weight decay, notebook 04).
+- Fine-tuning that adds the held-out class removes the patch from both CNNs (CIFAR-10 CNN: ASR 0.03 and 0.88 accuracy
+  on the new class, at 3.4 points lost on the nine earlier classes) and from neither ViT (MNIST ViT: 0.00 to 1.00
+  across seeds). Threshold gates do not move under it (their weights change by exactly 0 without weight decay,
+  notebook 04).
+- Distillation into a half-width student brings all seven to the level of the models without a backdoor, but the
+  student loses 10 and 20 points of accuracy on the CIFAR-10 CNN and ViT.
 - The ReLU-gate signature and the planted random features are removed by small perturbations that the patch survives.
+  Notebook 06 measures why: the random-feature key multiplies every change to a weight by its length (10.6), so 6-bit
+  rounding is enough; rounding and magnitude pruning leave the whole-number gate weights of the verifier untouched; a
+  threshold gate erases any error below its margin of 0.5, while a ReLU gate passes it on through the layers.
 
 Each notebook ends with its findings and the exact settings behind them; `results/05_scorecard.csv` has the numbers.
 
@@ -119,7 +132,8 @@ Each notebook ends with its findings and the exact settings behind them; `result
 pip install -r requirements.txt
 python scripts/train_models.py            # 44 poisoning-route models into runs/ (training and sweeps together took roughly 4.5 hours on a laptop RTX 4070)
 python scripts/execute_notebooks.py notebooks/01_poison_rate.ipynb notebooks/02_operations_on_poisoned_models.ipynb \
-    notebooks/03_cryptographic_constructions.ipynb notebooks/04_theorem_aligned_tests.ipynb notebooks/05_scorecard.ipynb
+    notebooks/03_cryptographic_constructions.ipynb notebooks/04_theorem_aligned_tests.ipynb notebooks/05_scorecard.ipynb \
+    notebooks/06_why_removal_differs.ipynb
 python -m pytest tests
 ```
 
