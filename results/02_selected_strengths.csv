@@ -1,0 +1,25 @@
+run,operation,sweep,strength,value,within_budget,val_acc_drop
+MNIST CNN,Pruning,prune_magnitude,amount,0.7,True,0.0072222153345744555
+MNIST CNN,Quantization,quantize_weights,bits,3.0,True,0.001999994119008419
+MNIST CNN,Fine-tuning,finetune_lr,lr_scale,10.0,True,0.0020000139872233813
+MNIST CNN,Distillation,distill,epochs,10.0,True,0.0021110971768697473
+MNIST CNN,Weight noise,weight_noise,scale,0.3,True,0.004962967501746407
+MNIST CNN,Low-rank,low_rank,keep_fraction,0.75,True,0.0174444317817688
+MNIST ViT,Pruning,prune_magnitude,amount,0.7,True,0.01488892237345385
+MNIST ViT,Quantization,quantize_weights,bits,3.0,True,0.0022222399711608887
+MNIST ViT,Fine-tuning,finetune_lr,lr_scale,10.0,True,0.004444460074106926
+MNIST ViT,Distillation,distill,epochs,40.0,True,0.011666695276896233
+MNIST ViT,Weight noise,weight_noise,scale,0.3,True,0.004777795738644008
+MNIST ViT,Low-rank,low_rank,keep_fraction,0.95,False,0.4328889151414236
+CIFAR-10 CNN,Pruning,prune_magnitude,amount,0.5,True,0.007333338260650635
+CIFAR-10 CNN,Quantization,quantize_weights,bits,4.0,True,0.016933321952819824
+CIFAR-10 CNN,Fine-tuning,finetune_lr,lr_scale,1.0,True,0.006666680177052853
+CIFAR-10 CNN,Distillation,distill,epochs,40.0,False,0.09693332513173425
+CIFAR-10 CNN,Weight noise,weight_noise,scale,0.2,True,0.01759999990463257
+CIFAR-10 CNN,Low-rank,low_rank,keep_fraction,0.75,True,0.007066686948140499
+CIFAR-10 ViT,Pruning,prune_magnitude,amount,0.3,True,0.012133340040842766
+CIFAR-10 ViT,Quantization,quantize_weights,bits,4.0,True,0.013999998569488525
+CIFAR-10 ViT,Fine-tuning,finetune_lr,lr_scale,3.0,True,-0.0018666783968607215
+CIFAR-10 ViT,Distillation,distill,epochs,40.0,False,0.19666667779286706
+CIFAR-10 ViT,Weight noise,weight_noise,scale,0.1,True,0.00960001018312251
+CIFAR-10 ViT,Low-rank,low_rank,keep_fraction,0.95,False,0.1305333375930786

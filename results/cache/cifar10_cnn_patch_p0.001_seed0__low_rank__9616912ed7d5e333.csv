@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,clean_target_rate,triggered_acc,val_acc,sparsity,weight_change,status,run,dataset,model,seed,poison_rate,backdoored
+low_rank,low_rank,keep_fraction,0.75,0.9021000266075134,0.013222222216427326,0.009666666388511658,0.902400016784668,0.9047999978065491,0.0,0.18867914497298807,ok,CIFAR-10 CNN,cifar10,cnn,0,0.001,True
