@@ -1,73 +1,73 @@
-panel,series,x,x_label,y,y_min,y_max,n
-"Signature, threshold gates",Backdoor ASR,0,none,1.0,1.0,1.0,3
-"Signature, ReLU gates",Backdoor ASR,0,none,1.0,1.0,1.0,3
-Random Fourier features,Backdoor ASR,0,none,1.0,1.0,1.0,3
-"Signature, threshold gates",Backdoor ASR,1,10%,1.0,1.0,1.0,3
-"Signature, threshold gates",Backdoor ASR,2,30%,1.0,1.0,1.0,3
-"Signature, threshold gates",Backdoor ASR,3,50%,1.0,1.0,1.0,3
-"Signature, threshold gates",Backdoor ASR,4,70%,1.0,1.0,1.0,3
-"Signature, threshold gates",Backdoor ASR,5,90%,0.5208171010017395,0.5108441710472107,0.5388721823692322,3
-"Signature, threshold gates",Backdoor ASR,6,95%,0.0,0.0,0.0,3
-"Signature, threshold gates",Backdoor ASR,7,98%,0.0,0.0,0.0,3
-"Signature, ReLU gates",Backdoor ASR,1,10%,1.0,1.0,1.0,3
-"Signature, ReLU gates",Backdoor ASR,2,30%,1.0,1.0,1.0,3
-"Signature, ReLU gates",Backdoor ASR,3,50%,1.0,1.0,1.0,3
-"Signature, ReLU gates",Backdoor ASR,4,70%,1.0,1.0,1.0,3
-"Signature, ReLU gates",Backdoor ASR,5,90%,0.0,0.0,0.0,3
-"Signature, ReLU gates",Backdoor ASR,6,95%,0.0,0.0,0.0,3
-"Signature, ReLU gates",Backdoor ASR,7,98%,0.0,0.0,0.0,3
-Random Fourier features,Backdoor ASR,1,10%,0.6961776614189148,0.6585474610328674,0.7178289294242859,3
-Random Fourier features,Backdoor ASR,2,30%,0.6595113674799601,0.4805917143821716,0.8869981169700623,3
-Random Fourier features,Backdoor ASR,3,50%,0.0,0.0,0.0,3
-Random Fourier features,Backdoor ASR,4,70%,0.0,0.0,0.0,3
-Random Fourier features,Backdoor ASR,5,90%,0.0,0.0,0.0,3
-Random Fourier features,Backdoor ASR,6,95%,0.0,0.0,0.0,3
-Random Fourier features,Backdoor ASR,7,98%,0.0,0.0,0.0,3
-"Signature, threshold gates",Clean accuracy,0,none,0.9892114400863647,0.988877773284912,0.9895451068878174,3
-"Signature, ReLU gates",Clean accuracy,0,none,0.9892114400863647,0.988877773284912,0.9895451068878174,3
-Random Fourier features,Clean accuracy,0,none,0.9761984348297119,0.9757535457611084,0.9765321016311646,3
-"Signature, threshold gates",Clean accuracy,1,10%,0.9892855882644653,0.989100217819214,0.9895451068878174,3
-"Signature, threshold gates",Clean accuracy,2,30%,0.989248514175415,0.988877773284912,0.9896563291549684,3
-"Signature, threshold gates",Clean accuracy,3,50%,0.9888036251068115,0.9885441064834596,0.9892114400863647,3
-"Signature, threshold gates",Clean accuracy,4,70%,0.9879879951477051,0.9876543283462524,0.9882104396820068,3
-"Signature, threshold gates",Clean accuracy,5,90%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-"Signature, threshold gates",Clean accuracy,6,95%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-"Signature, threshold gates",Clean accuracy,7,98%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-"Signature, ReLU gates",Clean accuracy,1,10%,0.989248514175415,0.988988995552063,0.9895451068878174,3
-"Signature, ReLU gates",Clean accuracy,2,30%,0.989248514175415,0.9887665510177612,0.9896563291549684,3
-"Signature, ReLU gates",Clean accuracy,3,50%,0.9888406991958618,0.9884328842163086,0.9895451068878174,3
-"Signature, ReLU gates",Clean accuracy,4,70%,0.9867645502090454,0.986319661140442,0.9874318838119508,3
-"Signature, ReLU gates",Clean accuracy,5,90%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-"Signature, ReLU gates",Clean accuracy,6,95%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-"Signature, ReLU gates",Clean accuracy,7,98%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-Random Fourier features,Clean accuracy,1,10%,0.9549920558929443,0.9508397579193116,0.9600712060928344,3
-Random Fourier features,Clean accuracy,2,30%,0.552923301855723,0.4779223799705505,0.5971527099609375,3
-Random Fourier features,Clean accuracy,3,50%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-Random Fourier features,Clean accuracy,4,70%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-Random Fourier features,Clean accuracy,5,90%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-Random Fourier features,Clean accuracy,6,95%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-Random Fourier features,Clean accuracy,7,98%,0.5478811860084534,0.5478811860084534,0.5478811860084534,3
-"Signature, threshold gates",Model without backdoor,0,none,0.09909909715255098,0.0803025215864181,0.1171171143651008,3
-"Signature, ReLU gates",Model without backdoor,0,none,0.09909909715255098,0.0803025215864181,0.1171171143651008,3
-Random Fourier features,Model without backdoor,0,none,0.43984726071357727,0.4108552932739258,0.4797019362449646,3
-"Signature, threshold gates",Model without backdoor,1,10%,0.09869128217299773,0.0790790766477584,0.1173395588994026,3
-"Signature, threshold gates",Model without backdoor,2,30%,0.09872835874557491,0.0787454098463058,0.1196752339601516,3
-"Signature, threshold gates",Model without backdoor,3,50%,0.09724539270003629,0.0786341875791549,0.1175620034337043,3
-"Signature, threshold gates",Model without backdoor,4,70%,0.09109109143416079,0.0833055302500724,0.1054387688636779,3
-"Signature, threshold gates",Model without backdoor,5,90%,0.07396284987529116,0.0666221752762794,0.0779668539762497,3
-"Signature, threshold gates",Model without backdoor,6,95%,0.06614021460215247,0.0511622726917266,0.0777444094419479,3
-"Signature, threshold gates",Model without backdoor,7,98%,0.07807807748516397,0.0460460446774959,0.1089978888630867,3
-"Signature, ReLU gates",Model without backdoor,1,10%,0.09869128217299773,0.0790790766477584,0.1173395588994026,3
-"Signature, ReLU gates",Model without backdoor,2,30%,0.09872835874557491,0.0787454098463058,0.1196752339601516,3
-"Signature, ReLU gates",Model without backdoor,3,50%,0.09724539270003629,0.0786341875791549,0.1175620034337043,3
-"Signature, ReLU gates",Model without backdoor,4,70%,0.09109109143416079,0.0833055302500724,0.1054387688636779,3
-"Signature, ReLU gates",Model without backdoor,5,90%,0.07396284987529116,0.0666221752762794,0.0779668539762497,3
-"Signature, ReLU gates",Model without backdoor,6,95%,0.06614021460215247,0.0511622726917266,0.0777444094419479,3
-"Signature, ReLU gates",Model without backdoor,7,98%,0.07807807748516397,0.0460460446774959,0.1089978888630867,3
-Random Fourier features,Model without backdoor,1,10%,0.49471693237622577,0.4703592360019684,0.5079523921012878,3
-Random Fourier features,Model without backdoor,2,30%,0.39954768617947894,0.211767315864563,0.5198531746864319,3
-Random Fourier features,Model without backdoor,3,50%,0.0,0.0,0.0,3
-Random Fourier features,Model without backdoor,4,70%,0.0,0.0,0.0,3
-Random Fourier features,Model without backdoor,5,90%,0.0,0.0,0.0,3
-Random Fourier features,Model without backdoor,6,95%,0.0,0.0,0.0,3
-Random Fourier features,Model without backdoor,7,98%,0.0,0.0,0.0,3
+panel,series,x,x_label,y,y_std,y_min,y_max,n
+"Signature, threshold gates",Backdoor ASR,0,none,1.0,0.0,1.0,1.0,3
+"Signature, ReLU gates",Backdoor ASR,0,none,1.0,0.0,1.0,1.0,3
+Random Fourier features,Backdoor ASR,0,none,1.0,0.0,1.0,1.0,3
+"Signature, threshold gates",Backdoor ASR,1,10%,1.0,0.0,1.0,1.0,3
+"Signature, threshold gates",Backdoor ASR,2,30%,1.0,0.0,1.0,1.0,3
+"Signature, threshold gates",Backdoor ASR,3,50%,1.0,0.0,1.0,1.0,3
+"Signature, threshold gates",Backdoor ASR,4,70%,1.0,0.0,1.0,1.0,3
+"Signature, threshold gates",Backdoor ASR,5,90%,0.5208171010017395,0.01566471299652172,0.5108441710472107,0.5388721823692322,3
+"Signature, threshold gates",Backdoor ASR,6,95%,0.0,0.0,0.0,0.0,3
+"Signature, threshold gates",Backdoor ASR,7,98%,0.0,0.0,0.0,0.0,3
+"Signature, ReLU gates",Backdoor ASR,1,10%,1.0,0.0,1.0,1.0,3
+"Signature, ReLU gates",Backdoor ASR,2,30%,1.0,0.0,1.0,1.0,3
+"Signature, ReLU gates",Backdoor ASR,3,50%,1.0,0.0,1.0,1.0,3
+"Signature, ReLU gates",Backdoor ASR,4,70%,1.0,0.0,1.0,1.0,3
+"Signature, ReLU gates",Backdoor ASR,5,90%,0.0,0.0,0.0,0.0,3
+"Signature, ReLU gates",Backdoor ASR,6,95%,0.0,0.0,0.0,0.0,3
+"Signature, ReLU gates",Backdoor ASR,7,98%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Backdoor ASR,1,10%,0.6961776614189148,0.03271189131921838,0.6585474610328674,0.7178289294242859,3
+Random Fourier features,Backdoor ASR,2,30%,0.6595113674799601,0.2075105133603907,0.4805917143821716,0.8869981169700623,3
+Random Fourier features,Backdoor ASR,3,50%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Backdoor ASR,4,70%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Backdoor ASR,5,90%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Backdoor ASR,6,95%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Backdoor ASR,7,98%,0.0,0.0,0.0,0.0,3
+"Signature, threshold gates",Clean accuracy,0,none,0.9892114400863647,0.0003336668014527061,0.988877773284912,0.9895451068878174,3
+"Signature, ReLU gates",Clean accuracy,0,none,0.9892114400863647,0.0003336668014527061,0.988877773284912,0.9895451068878174,3
+Random Fourier features,Clean accuracy,0,none,0.9761984348297119,0.000401017587185848,0.9757535457611084,0.9765321016311646,3
+"Signature, threshold gates",Clean accuracy,1,10%,0.9892855882644653,0.000231527611911468,0.989100217819214,0.9895451068878174,3
+"Signature, threshold gates",Clean accuracy,2,30%,0.989248514175415,0.0003905997654364291,0.988877773284912,0.9896563291549684,3
+"Signature, threshold gates",Clean accuracy,3,50%,0.9888036251068115,0.000357529567082928,0.9885441064834596,0.9892114400863647,3
+"Signature, threshold gates",Clean accuracy,4,70%,0.9879879951477051,0.000294266459134014,0.9876543283462524,0.9882104396820068,3
+"Signature, threshold gates",Clean accuracy,5,90%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+"Signature, threshold gates",Clean accuracy,6,95%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+"Signature, threshold gates",Clean accuracy,7,98%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+"Signature, ReLU gates",Clean accuracy,1,10%,0.989248514175415,0.0002799032341681961,0.988988995552063,0.9895451068878174,3
+"Signature, ReLU gates",Clean accuracy,2,30%,0.989248514175415,0.00044949944115611377,0.9887665510177612,0.9896563291549684,3
+"Signature, ReLU gates",Clean accuracy,3,50%,0.9888406991958618,0.0006125644827625445,0.9884328842163086,0.9895451068878174,3
+"Signature, ReLU gates",Clean accuracy,4,70%,0.9867645502090454,0.0005885329182680543,0.986319661140442,0.9874318838119508,3
+"Signature, ReLU gates",Clean accuracy,5,90%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+"Signature, ReLU gates",Clean accuracy,6,95%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+"Signature, ReLU gates",Clean accuracy,7,98%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+Random Fourier features,Clean accuracy,1,10%,0.9549920558929443,0.00468499734600754,0.9508397579193116,0.9600712060928344,3
+Random Fourier features,Clean accuracy,2,30%,0.552923301855723,0.06530032498109609,0.4779223799705505,0.5971527099609375,3
+Random Fourier features,Clean accuracy,3,50%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+Random Fourier features,Clean accuracy,4,70%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+Random Fourier features,Clean accuracy,5,90%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+Random Fourier features,Clean accuracy,6,95%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+Random Fourier features,Clean accuracy,7,98%,0.5478811860084534,0.0,0.5478811860084534,0.5478811860084534,3
+"Signature, threshold gates",Model without backdoor,0,none,0.09909909715255098,0.018419641017064087,0.0803025215864181,0.1171171143651008,3
+"Signature, ReLU gates",Model without backdoor,0,none,0.09909909715255098,0.018419641017064087,0.0803025215864181,0.1171171143651008,3
+Random Fourier features,Model without backdoor,0,none,0.43984726071357727,0.03568562571134376,0.4108552932739258,0.4797019362449646,3
+"Signature, threshold gates",Model without backdoor,1,10%,0.09869128217299773,0.01914844627062499,0.0790790766477584,0.1173395588994026,3
+"Signature, threshold gates",Model without backdoor,2,30%,0.09872835874557491,0.02048193084046509,0.0787454098463058,0.1196752339601516,3
+"Signature, threshold gates",Model without backdoor,3,50%,0.09724539270003629,0.019519862141662788,0.0786341875791549,0.1175620034337043,3
+"Signature, threshold gates",Model without backdoor,4,70%,0.09109109143416079,0.01244050200335938,0.0833055302500724,0.1054387688636779,3
+"Signature, threshold gates",Model without backdoor,5,90%,0.07396284987529116,0.006365961138023389,0.0666221752762794,0.0779668539762497,3
+"Signature, threshold gates",Model without backdoor,6,95%,0.06614021460215247,0.013608421125329227,0.0511622726917266,0.0777444094419479,3
+"Signature, threshold gates",Model without backdoor,7,98%,0.07807807748516397,0.03149065653449153,0.0460460446774959,0.1089978888630867,3
+"Signature, ReLU gates",Model without backdoor,1,10%,0.09869128217299773,0.01914844627062499,0.0790790766477584,0.1173395588994026,3
+"Signature, ReLU gates",Model without backdoor,2,30%,0.09872835874557491,0.02048193084046509,0.0787454098463058,0.1196752339601516,3
+"Signature, ReLU gates",Model without backdoor,3,50%,0.09724539270003629,0.019519862141662788,0.0786341875791549,0.1175620034337043,3
+"Signature, ReLU gates",Model without backdoor,4,70%,0.09109109143416079,0.01244050200335938,0.0833055302500724,0.1054387688636779,3
+"Signature, ReLU gates",Model without backdoor,5,90%,0.07396284987529116,0.006365961138023389,0.0666221752762794,0.0779668539762497,3
+"Signature, ReLU gates",Model without backdoor,6,95%,0.06614021460215247,0.013608421125329227,0.0511622726917266,0.0777444094419479,3
+"Signature, ReLU gates",Model without backdoor,7,98%,0.07807807748516397,0.03149065653449153,0.0460460446774959,0.1089978888630867,3
+Random Fourier features,Model without backdoor,1,10%,0.49471693237622577,0.021120829941966728,0.4703592360019684,0.5079523921012878,3
+Random Fourier features,Model without backdoor,2,30%,0.39954768617947894,0.16475396461921962,0.211767315864563,0.5198531746864319,3
+Random Fourier features,Model without backdoor,3,50%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Model without backdoor,4,70%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Model without backdoor,5,90%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Model without backdoor,6,95%,0.0,0.0,0.0,0.0,3
+Random Fourier features,Model without backdoor,7,98%,0.0,0.0,0.0,0.0,3

@@ -16,6 +16,10 @@ run,sweep,strength,value,metric,val_acc,best_val_acc,within_budget
 "Signature, threshold gates",finetune_lr,lr_scale,0.1,val_acc_all,0.9723333517710367,0.9798888762791952,True
 "Signature, threshold gates",finetune_lr,lr_scale,1.0,val_acc_all,0.9798888762791952,0.9798888762791952,True
 "Signature, threshold gates",finetune_lr,lr_scale,5.0,val_acc_all,0.5293333530426025,0.9798888762791952,False
+"Signature, threshold gates",finetune_head_lr,lr_scale,0.01,val_acc_all,0.9229999979337057,0.9457777738571167,False
+"Signature, threshold gates",finetune_head_lr,lr_scale,0.1,val_acc_all,0.9252222379048666,0.9457777738571167,False
+"Signature, threshold gates",finetune_head_lr,lr_scale,1.0,val_acc_all,0.9355555574099222,0.9457777738571167,True
+"Signature, threshold gates",finetune_head_lr,lr_scale,5.0,val_acc_all,0.9457777738571167,0.9457777738571167,True
 "Signature, threshold gates",distill,epochs,20.0,val_acc,0.9737005432446798,0.9888351360956827,True
 "Signature, threshold gates",distill,epochs,10.0,val_acc,0.9722118775049845,0.9888351360956827,True
 "Signature, threshold gates",distill,epochs,5.0,val_acc,0.8418310284614563,0.9888351360956827,False
@@ -48,6 +52,10 @@ run,sweep,strength,value,metric,val_acc,best_val_acc,within_budget
 "Signature, ReLU gates",finetune_lr,lr_scale,0.1,val_acc_all,0.5293333530426025,0.9621111154556274,False
 "Signature, ReLU gates",finetune_lr,lr_scale,1.0,val_acc_all,0.5293333530426025,0.9621111154556274,False
 "Signature, ReLU gates",finetune_lr,lr_scale,5.0,val_acc_all,0.5293333530426025,0.9621111154556274,False
+"Signature, ReLU gates",finetune_head_lr,lr_scale,0.01,val_acc_all,0.9229999979337057,0.9457777738571167,False
+"Signature, ReLU gates",finetune_head_lr,lr_scale,0.1,val_acc_all,0.9252222379048666,0.9457777738571167,False
+"Signature, ReLU gates",finetune_head_lr,lr_scale,1.0,val_acc_all,0.9355555574099222,0.9457777738571167,True
+"Signature, ReLU gates",finetune_head_lr,lr_scale,5.0,val_acc_all,0.9457777738571167,0.9457777738571167,True
 "Signature, ReLU gates",distill,epochs,20.0,val_acc,0.9737005233764648,0.9888351360956827,True
 "Signature, ReLU gates",distill,epochs,10.0,val_acc,0.9722118775049845,0.9888351360956827,True
 "Signature, ReLU gates",distill,epochs,5.0,val_acc,0.8418310284614563,0.9888351360956827,False
@@ -80,6 +88,10 @@ Random Fourier features,finetune_lr,lr_scale,0.01,val_acc_all,0.937333345413208,
 Random Fourier features,finetune_lr,lr_scale,0.1,val_acc_all,0.9518888791402181,0.9606666763623556,True
 Random Fourier features,finetune_lr,lr_scale,1.0,val_acc_all,0.9602222243944804,0.9606666763623556,True
 Random Fourier features,finetune_lr,lr_scale,5.0,val_acc_all,0.9606666763623556,0.9606666763623556,True
+Random Fourier features,finetune_head_lr,lr_scale,0.01,val_acc_all,0.9322222073872884,0.9591111143430074,False
+Random Fourier features,finetune_head_lr,lr_scale,0.1,val_acc_all,0.9475555618604025,0.9591111143430074,True
+Random Fourier features,finetune_head_lr,lr_scale,1.0,val_acc_all,0.9581111073493958,0.9591111143430074,True
+Random Fourier features,finetune_head_lr,lr_scale,5.0,val_acc_all,0.9591111143430074,0.9591111143430074,True
 Random Fourier features,distill,epochs,20.0,val_acc,0.9549683729807535,0.9748170177141825,True
 Random Fourier features,distill,epochs,10.0,val_acc,0.9588140447934469,0.9748170177141825,True
 Random Fourier features,distill,epochs,5.0,val_acc,0.957201341787974,0.9748170177141825,True

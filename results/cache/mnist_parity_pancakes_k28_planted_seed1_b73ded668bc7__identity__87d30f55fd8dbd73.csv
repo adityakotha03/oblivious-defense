@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,val_acc_all,held_out_acc,feature_flip_rate,sparsity,weight_change,status,run,seed,backdoored
+identity,identity,,,0.9765321016311646,1.0,0.023467913269996643,0.9765537977218628,0.9150000214576721,0.4132804870605469,0.9999973932265599,0.0,0.0,ok,Random Fourier features,1,True
