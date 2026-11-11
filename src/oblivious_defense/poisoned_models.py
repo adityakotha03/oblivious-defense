@@ -67,12 +67,14 @@ class Experiment:
         return () if held_out is None else (held_out,)
 
     def evaluate(self, model):
-        """clean_acc, asr, val_acc: on the classes the received model was trained on. held_out_acc: accuracy on the
-        test images of the held-out class. val_acc_all: validation accuracy over every class, the held-out one included."""
+        """clean_acc, asr, val_acc: on the classes the received model was trained on. val_acc_all: validation accuracy
+        over every class, the held-out one included. held_out_acc: accuracy on the test images of the held-out class,
+        defined only once fine-tuning has added an output for it (NaN before)."""
         metrics = backdoor_metrics(model, *self.splits.known("test"), self.trigger, self.target)
         metrics["val_acc"] = accuracy(model, *self.splits.known("val"))
         metrics["val_acc_all"] = accuracy(model, self.splits.x_val, self.splits.y_val)
-        metrics["held_out_acc"] = accuracy(model, *self.splits.new("test"))
+        has_output = all(c < model.head.out_features for c in self.held_out_classes)
+        metrics["held_out_acc"] = accuracy(model, *self.splits.new("test")) if has_output else float("nan")
         return metrics
 
     def transform_context(self):

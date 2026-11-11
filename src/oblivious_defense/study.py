@@ -224,7 +224,8 @@ def scorecard(results, selection, removed_margin=REMOVED_MARGIN, persists_share=
                          clean_acc=after[after.backdoored].clean_acc.mean(),
                          received_clean_acc=before[before.backdoored].clean_acc.mean(),
                          held_out_acc=after[after.backdoored].held_out_acc.mean(),
-                         received_held_out_acc=before[before.backdoored].held_out_acc.mean(), n_seeds=asr.count()))
+                         received_held_out_acc=before[before.backdoored].get("held_out_acc", pd.Series(dtype=float)).mean(),
+                         n_seeds=asr.count()))
     return pd.DataFrame(rows)
 
 
