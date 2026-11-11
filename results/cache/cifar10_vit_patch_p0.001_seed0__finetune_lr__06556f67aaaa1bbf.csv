@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,clean_target_rate,triggered_acc,val_acc,val_acc_all,held_out_acc,sparsity,weight_change,status,run,dataset,model,seed,poison_rate,backdoored
+finetune_lr,finetune,lr_scale,10.0,0.7645555734634399,0.026499999687075615,0.025750000029802322,0.7621111273765564,0.7547419667243958,0.7572000026702881,0.7409999966621399,0.0,0.1547711915825921,ok,CIFAR-10 ViT,cifar10,vit,0,0.001,True

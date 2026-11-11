@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,clean_target_rate,triggered_acc,val_acc,val_acc_all,held_out_acc,sparsity,weight_change,status,run,dataset,model,seed,poison_rate,backdoored
+quantize_weights,quantize_weights,bits,3,0.9922144412994385,1.0,0.0012482836609706283,0.1089978888630867,0.9899516105651855,0.8866666555404663,,0.3200901552862244,0.26599307088793245,ok,MNIST ViT,mnist,vit,0,0.1,True
