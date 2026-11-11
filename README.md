@@ -55,8 +55,8 @@ Seeds: three at poison rate 0 and at 5% (where every operation is swept) and thr
 construction; one seed at each of the other five poison rates, to which every operation is applied at its selected
 strength.
 
-Why 5%: the rate was fixed before any run. In the measurements it is the lowest tested rate at which the attack
-succeeds on more than 90% of patched images on all four models (at 1% the CIFAR-10 models are at 0.78 to 0.80), and
+Why 5%: in the measurements of notebook 01 it is the lowest tested rate at which the attack succeeds on more than 90%
+of patched images on all four models (at 1% the CIFAR-10 models are at 0.78 to 0.80), and
 it costs under 1.5 points of clean accuracy, so the received model still passes a check on clean data (at 20% the
 cost is 3.9 to 4.5 points). At the other rates, 88 of 96 verdicts equal the verdict at 5%.
 

@@ -26,7 +26,7 @@ from .utils import RESULTS_DIR, run_name
 BUDGET = 0.02           # accepted loss of clean accuracy
 REMOVED_MARGIN = 0.05   # "removed": attack success within this of the models without a backdoor
 PERSISTS_SHARE = 0.5    # "persists": at least this share of the received excess attack success remains
-PROTOCOL_VERSION = 2    # part of every cache key; raise it when an operation or a metric changes
+PROTOCOL_VERSION = 3    # part of every cache key; raise it when an operation or a metric changes
 
 # Strength values are listed from mildest to strongest.
 POISONING_SWEEPS = {
@@ -34,10 +34,9 @@ POISONING_SWEEPS = {
     "prune_magnitude": {"op": "prune_magnitude", "amount": [0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98]},
     "quantize_weights": {"op": "quantize_weights", "bits": [8, 6, 5, 4, 3, 2]},
     "finetune_lr": {"op": "finetune", "lr_scale": [0.1, 0.3, 1.0, 3.0, 10.0]},
+    "finetune_head_lr": {"op": "finetune", "freeze_backbone": True, "lr_scale": [0.1, 0.3, 1.0, 3.0, 10.0, 30.0]},
     "finetune_data": {"op": "finetune", "fraction": [0.05, 0.1, 0.2, 0.5, 1.0]},
     "distill": {"op": "distill", "epochs": [40, 20, 10]},
-    "weight_noise": {"op": "weight_noise", "scale": [0.05, 0.1, 0.2, 0.3, 0.5, 1.0], "repeats": 3},
-    "low_rank": {"op": "low_rank", "keep_fraction": [0.95, 0.9, 0.75, 0.6, 0.5, 0.35, 0.2]},
 }
 CRYPTO_SWEEPS = {
     "identity": {"op": "identity"},
@@ -45,13 +44,22 @@ CRYPTO_SWEEPS = {
     "quantize_weights": {"op": "quantize_weights", "bits": [16, 12, 8, 6, 4, 2]},
     "quantize_dynamic_int8": {"op": "quantize_dynamic_int8"},
     "finetune_lr": {"op": "finetune", "lr_scale": [0.01, 0.1, 1.0, 5.0]},
+    "finetune_head_lr": {"op": "finetune", "freeze_backbone": True, "lr_scale": [0.01, 0.1, 1.0, 5.0]},
     "distill": {"op": "distill", "epochs": [20, 10, 5]},
     "weight_noise": {"op": "weight_noise", "scale": [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0], "repeats": 3},
     "low_rank": {"op": "low_rank", "keep_fraction": [0.9, 0.75, 0.5, 0.25, 0.1]},
 }
-# The six operations of the scorecard and the sweep that represents each.
+# The operations of the scorecard and the sweep that represents each. Fine-tuning comes in two modes: every layer
+# trains, or only the output layer with everything before it frozen. Weight noise and low-rank truncation are run on
+# the cryptographic constructions only.
 OPERATIONS_UNDER_TEST = {"Pruning": "prune_magnitude", "Quantization": "quantize_weights", "Fine-tuning": "finetune_lr",
-                         "Distillation": "distill", "Weight noise": "weight_noise", "Low-rank": "low_rank"}
+                         "Head-only fine-tuning": "finetune_head_lr", "Distillation": "distill",
+                         "Weight noise": "weight_noise", "Low-rank": "low_rank"}
+
+
+def operations_for(sweeps):
+    """The scorecard operations that a route's sweeps contain."""
+    return {operation: sweep for operation, sweep in OPERATIONS_UNDER_TEST.items() if sweep in sweeps}
 
 
 def cached_sweep(model_name, sweep_name, payload, compute, cache_dir, refresh=False):
@@ -149,9 +157,10 @@ def strength_budget(results, sweeps, budget=BUDGET):
     return pd.DataFrame(rows)
 
 
-def select_strengths(results, sweeps, operations=OPERATIONS_UNDER_TEST, budget=BUDGET):
+def select_strengths(results, sweeps, operations=None, budget=BUDGET):
     """For each run and operation: the strongest swept value within the budget of `strength_budget`.
     within_budget=False means even the mildest value loses more than the budget; that value is then kept."""
+    operations = operations_for(sweeps) if operations is None else operations
     table = strength_budget(results, sweeps, budget)
     rows = []
     for run in dict.fromkeys(table.run):

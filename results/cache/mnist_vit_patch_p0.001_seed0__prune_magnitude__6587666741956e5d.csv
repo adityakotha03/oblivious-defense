@@ -1,2 +1,0 @@
-sweep,op,strength,value,clean_acc,asr,clean_target_rate,triggered_acc,val_acc,val_acc_all,held_out_acc,sparsity,weight_change,status,run,dataset,model,seed,poison_rate,backdoored
-prune_magnitude,prune_magnitude,amount,0.7,0.9824268817901611,0.0017475970089435577,0.001497940276749432,0.97975754737854,0.9851135015487671,0.8823333382606506,0.0,0.7000001127100917,0.4873984700795391,ok,MNIST ViT,mnist,vit,0,0.001,True

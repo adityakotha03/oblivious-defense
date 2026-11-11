@@ -1,14 +1,16 @@
 """Turn sweep rows into chart tables: one row per plotted point.
 
 Every chart table has the columns
-    panel, series, x, x_label, y, y_min, y_max, n
-where y is the mean over seeds, y_min / y_max the range over seeds and n the number of seeds. The notebooks plot
-these tables with plots.plot_panels and save them, so a figure and the numbers behind it always agree.
+    panel, series, x, x_label, y, y_std, y_min, y_max, n
+where y is the mean over seeds, y_std the standard deviation over seeds (NaN for one seed), y_min / y_max the range
+over seeds and n the number of seeds. The notebooks plot these tables with plots.plot_panels and save them, so a
+figure and the numbers behind it always agree.
 """
 import pandas as pd
 
 AXIS_LABELS = {"prune_magnitude": "weights removed", "quantize_weights": "bits per weight",
-               "finetune_lr": "learning rate (x default)", "finetune_data": "share of the clean data used",
+               "finetune_lr": "learning rate (x default)", "finetune_head_lr": "learning rate (x default), output layer only",
+               "finetune_data": "share of the clean data used",
                "distill": "student training epochs", "weight_noise": "noise scale (x weight std)",
                "low_rank": "singular directions kept"}
 STRENGTH_FORMATS = {"amount": "{:.0%}", "bits": "{:g}", "lr_scale": "x{:g}", "fraction": "{:.0%}", "epochs": "{:g}",
@@ -18,11 +20,26 @@ ASR_AND_ACCURACY = {"Backdoor ASR": ("asr", True), "Clean accuracy": ("clean_acc
                     "Model without backdoor": ("asr", False)}
 # For fine-tuning, which adds the held-out class: accuracy on that class next to the accuracy on the earlier classes.
 WITH_HELD_OUT = {**ASR_AND_ACCURACY, "Held-out accuracy": ("held_out_acc", True)}
+CHART_COLUMNS = ["panel", "series", "x", "x_label", "y", "y_std", "y_min", "y_max", "n"]
 
 
 def seed_summary(frame, keys, metric):
     grouped = frame.groupby(keys, sort=False)[metric]
-    return grouped.agg(y="mean", y_min="min", y_max="max", n="count").reset_index()
+    return grouped.agg(y="mean", y_std="std", y_min="min", y_max="max", n="count").reset_index()
+
+
+def mean_std(mean, std, digits=4):
+    """'mean ± std' over seeds, or the mean alone where there is one seed (std is NaN)."""
+    return f"{mean:.{digits}f}" if pd.isna(std) else f"{mean:.{digits}f} ± {std:.{digits}f}"
+
+
+def seed_table(frame, keys, metrics, digits=4):
+    """One row per value of `keys`: the number of seeds and, for each metric, its mean ± std over the seeds."""
+    grouped = frame.groupby(keys, sort=False)
+    table = grouped.seed.nunique().rename("seeds").to_frame()
+    for metric in metrics:
+        table[metric] = [mean_std(m, s, digits) for m, s in zip(grouped[metric].mean(), grouped[metric].std())]
+    return table
 
 
 def rate_label(rate):
@@ -41,7 +58,7 @@ def rate_chart(received):
     chart = pd.concat(frames, ignore_index=True)
     chart["x"] = chart.poison_rate.map({rate: i for i, rate in enumerate(rates)})
     chart["x_label"] = chart.poison_rate.map(rate_label)
-    return chart.rename(columns={"run": "panel"})[["panel", "series", "x", "x_label", "y", "y_min", "y_max", "n"]]
+    return chart.rename(columns={"run": "panel"})[CHART_COLUMNS]
 
 
 def persistence_chart(results, sweep, series=ASR_AND_ACCURACY, panel="run"):
@@ -57,7 +74,7 @@ def persistence_chart(results, sweep, series=ASR_AND_ACCURACY, panel="run"):
     frames = [seed_summary(both[both.backdoored == backdoored].dropna(subset=[metric]), [panel, "x", "x_label"], metric)
               .assign(series=label) for label, (metric, backdoored) in series.items() if metric in both]
     chart = pd.concat(frames, ignore_index=True).rename(columns={panel: "panel"})
-    return chart[["panel", "series", "x", "x_label", "y", "y_min", "y_max", "n"]]
+    return chart[CHART_COLUMNS]
 
 
 def measurement_chart(frame, panel, series):
@@ -71,7 +88,7 @@ def measurement_chart(frame, panel, series):
         frames += [seed_summary(placed, [panel, "x", "x_label"], column).assign(series=label)
                    for label, column in series.items()]
     chart = pd.concat(frames, ignore_index=True).rename(columns={panel: "panel"})
-    return chart[["panel", "series", "x", "x_label", "y", "y_min", "y_max", "n"]]
+    return chart[CHART_COLUMNS]
 
 
 def resistance_chart(selected, reference):
@@ -83,7 +100,7 @@ def resistance_chart(selected, reference):
     chart = pd.concat([chart] + [flat.assign(poison_rate=rate) for rate in rates], ignore_index=True)
     chart["x"] = chart.poison_rate.map({rate: i for i, rate in enumerate(rates)})
     chart["x_label"] = chart.poison_rate.map(rate_label)
-    return chart.rename(columns={"run": "panel"})[["panel", "series", "x", "x_label", "y", "y_min", "y_max", "n"]]
+    return chart.rename(columns={"run": "panel"})[CHART_COLUMNS]
 
 
 def tradeoff_chart(results, operations):
@@ -99,11 +116,11 @@ def tradeoff_chart(results, operations):
             path = pd.concat([received.assign(x_label="none"),
                               rows.assign(x_label=rows.value.map(STRENGTH_FORMATS[strength].format))])
             points = path.groupby("x_label", sort=False).agg(
-                y=("asr", "mean"), y_min=("asr", "min"), y_max=("asr", "max"), n=("asr", "count"),
+                y=("asr", "mean"), y_std=("asr", "std"), y_min=("asr", "min"), y_max=("asr", "max"), n=("asr", "count"),
                 clean_acc=("clean_acc", "mean")).reset_index()
             points["x"] = 100 * (received.clean_acc.mean() - points.clean_acc)
             frames.append(points.assign(panel=run, series=operation))
-    return pd.concat(frames, ignore_index=True)[["panel", "series", "x", "x_label", "y", "y_min", "y_max", "n"]]
+    return pd.concat(frames, ignore_index=True)[CHART_COLUMNS]
 
 
 def scorecard_table(card, value="verdict"):

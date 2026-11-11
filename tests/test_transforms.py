@@ -13,6 +13,7 @@ from oblivious_defense.datasets import defender_subset, split_attacker_defender 
 from oblivious_defense.models import build_model, count_parameters, vector_mlp  # noqa: E402
 from oblivious_defense.study import scorecard, scorecard_by_rate, select_strengths, strength_budget  # noqa: E402
 from oblivious_defense.utils import load_config  # noqa: E402
+from oblivious_defense.transforms.finetuning import add_outputs, finetune  # noqa: E402
 from oblivious_defense.transforms import (TransformContext, add_weight_noise, expand_sweep, prune_magnitude,  # noqa: E402
                                           quantize_tensor, quantize_weights, truncate_rank)
 
@@ -166,3 +167,21 @@ def test_the_distillation_student_is_smaller_than_the_received_model(config):
     received = build_model(cfg["model"], cfg["data"]["name"], shape)
     student = build_model({**cfg["model"], **cfg["distill"]["student"]}, cfg["data"]["name"], shape)
     assert count_parameters(student) < 0.3 * count_parameters(received)
+
+
+def test_fine_tuning_adds_an_output_and_the_head_only_mode_leaves_the_backbone():
+    labels = torch.arange(300) % 3
+    inputs = torch.randn(300, 6) + 3 * torch.nn.functional.one_hot(labels, 6).float()
+    raw = dict(x_train=inputs, y_train=labels, x_test=inputs[:60], y_test=labels[:60])
+    splits = split_attacker_defender(raw, 0.5, 0.1, seed=0, held_out=2)
+    recipe = dict(optimizer="sgd", epochs=3, batch_size=16, lr=0.1)
+    ctx = TransformContext(splits, recipe, {}, seed=0, new_classes=(2,))
+    received = vector_mlp(6, (8,), num_classes=2)
+    extended = add_outputs(copy.deepcopy(received), 1)
+    assert extended.head.out_features == 3 and (extended.head.weight[2] == 0).all()
+    assert torch.equal(extended.head.weight[:2], received.head.weight)
+    for head_only in (True, False):
+        tuned = finetune(copy.deepcopy(received), ctx, freeze_backbone=head_only)
+        backbone_unchanged = all(torch.equal(a, b) for a, b in zip(tuned.backbone.parameters(), received.backbone.parameters()))
+        assert tuned.head.out_features == 3 and backbone_unchanged == head_only
+        assert all(p.requires_grad for p in tuned.parameters())

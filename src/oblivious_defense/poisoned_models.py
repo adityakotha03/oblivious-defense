@@ -3,8 +3,8 @@
 Everything is derived from the config, so a run directory can always be rebuilt:
     runs/<run_name>/config.yaml, model.pt, history.csv, metrics.json, poison_indices.npy, environment.json
 A model trained at poison rate 0 is the model without a backdoor that every backdoored model is compared with.
-data.held_out_class is removed from the attacker's training set: the received model has an output for it but was
-never trained on it, and the defender's fine-tuning adds it.
+data.held_out_class (the last class) is removed from the attacker's training set. The received model has one output
+per class it was trained on; the defender's fine-tuning adds the output of the held-out class.
 """
 from dataclasses import dataclass
 
@@ -80,11 +80,18 @@ class Experiment:
                                 self.cfg["seed"], lambda: self.new_model(seed=self.cfg["seed"] + 1000, student=True),
                                 self.held_out_classes)
 
+    @property
+    def n_outputs(self):
+        """One output per class of the attacker's data: the held-out classes are the last ones and have none."""
+        n_classes = len(self.class_names)
+        assert all(c >= n_classes - len(self.held_out_classes) for c in self.held_out_classes)
+        return n_classes - len(self.held_out_classes)
+
     def new_model(self, seed=None, student=False):
         """student=True builds the smaller network that distillation trains (the overrides in distill.student)."""
         set_seed(self.cfg["seed"] if seed is None else seed)
         model_cfg = {**self.cfg["model"], **(self.cfg["distill"].get("student", {}) if student else {})}
-        return build_model(model_cfg, self.cfg["data"]["name"], self.image_shape).to(self.device)
+        return build_model(model_cfg, self.cfg["data"]["name"], self.image_shape, self.n_outputs).to(self.device)
 
 
 def prepare_experiment(cfg, device=None):

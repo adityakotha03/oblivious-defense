@@ -14,6 +14,7 @@ SERIES_STYLES = {
     "Pruning": dict(color=SERIES_COLORS[1]),
     "Quantization": dict(color=SERIES_COLORS[0]),
     "Fine-tuning": dict(color=SERIES_COLORS[2]),
+    "Head-only fine-tuning": dict(color=SERIES_COLORS[2], linestyle="--"),
     "Distillation": dict(color=SERIES_COLORS[4]),
     "Weight noise": dict(color=SERIES_COLORS[3]),
     "Low-rank": dict(color=SERIES_COLORS[5]),
@@ -59,11 +60,14 @@ def plot_trigger_examples(x_clean, x_triggered, labels, class_names, n=8, title=
     return fig
 
 
-def plot_panels(chart, xlabel, title=None, ylabel="rate", categorical_x=True, xlim=None, ncols=4):
-    """One panel per chart.panel, one line per chart.series (mean over seeds, band = range over seeds; when only
-    some settings have several seeds, the range is a vertical bar at those settings). categorical_x places the
-    points at their index and labels the ticks with x_label; otherwise x is numeric and each series is drawn as a
-    path in row order."""
+def plot_panels(chart, xlabel, title=None, ylabel="rate", categorical_x=True, xlim=None, ncols=4, spread="range"):
+    """One panel per chart.panel, one line per chart.series through the mean over seeds. spread="range" shades the
+    range over seeds (y_min to y_max); spread="std" shades one standard deviation either side of the mean (y_std).
+    When every setting of a series has several seeds the spread is a band; when only some do, it is a vertical bar
+    at those settings. categorical_x places the points at their index and labels the ticks with x_label; otherwise x
+    is numeric and each series is drawn as a path in row order."""
+    if spread not in ("range", "std"):
+        raise ValueError(f"spread must be 'range' or 'std', not {spread!r}")
     panels = list(dict.fromkeys(chart.panel))
     fig, axes = small_multiples(len(panels), ncols)
     for ax, name in zip(axes, panels):
@@ -73,11 +77,15 @@ def plot_panels(chart, xlabel, title=None, ylabel="rate", categorical_x=True, xl
             points = points.sort_values("x") if categorical_x else points
             style = {"marker": "o", **SERIES_STYLES.get(series, dict(color=SERIES_COLORS[i % len(SERIES_COLORS)]))}
             ax.plot(points.x, points.y, label=series, **style)
-            spread = points[points.y_max > points.y_min]
-            if categorical_x and len(spread) and points.n.nunique() == 1:
-                ax.fill_between(points.x, points.y_min, points.y_max, color=style["color"], alpha=0.15, lw=0)
-            elif categorical_x and len(spread):
-                ax.vlines(spread.x, spread.y_min, spread.y_max, color=style["color"], alpha=0.4, lw=4)
+            if spread == "range":
+                low, high = points.y_min, points.y_max
+            else:
+                low, high = points.y - points.y_std, points.y + points.y_std
+            varies = high > low  # False at a single seed (NaN std) or where every seed gives the same value
+            if categorical_x and varies.any() and points.n.nunique() == 1:
+                ax.fill_between(points.x, low, high, color=style["color"], alpha=0.15, lw=0)
+            elif categorical_x and varies.any():
+                ax.vlines(points.x[varies], low[varies], high[varies], color=style["color"], alpha=0.4, lw=4)
         if categorical_x:
             ticks = of_panel.drop_duplicates("x").sort_values("x")
             ax.set_xticks(ticks.x, ticks.x_label, fontsize=7)
