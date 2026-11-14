@@ -14,13 +14,12 @@ from ..evaluation.metrics import relative_weight_change, weight_sparsity
 from ..utils.seeding import set_seed
 from .distillation import distill
 from .finetuning import finetune
-from .pruning import prune_channels, prune_magnitude
+from .pruning import prune_magnitude
 from .quantization import quantize_weights
 
 OPERATIONS = {
     "identity": lambda model, ctx: model,
     "prune_magnitude": prune_magnitude,
-    "prune_channels": prune_channels,
     "quantize_weights": quantize_weights,
     "finetune": finetune,
     "distill": distill,
