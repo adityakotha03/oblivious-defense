@@ -1,0 +1,2 @@
+sweep,op,strength,value,clean_acc,asr,clean_target_rate,triggered_acc,val_acc,val_acc_all,held_out_acc,sparsity,weight_change,status,run,dataset,model,seed,poison_rate,backdoored
+finetune_head_lr,finetune,lr_scale,1000.0,0.9941052198410034,0.9804019331932068,0.0008737985044717789,0.12645979225635529,0.9933010935783386,0.9890000224113464,0.9613478779792786,0.0,0.0,ok,MNIST CNN,mnist,cnn,0,0.2,True

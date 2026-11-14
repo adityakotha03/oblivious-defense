@@ -27,13 +27,15 @@ REMOVED_MARGIN = 0.05   # "removed": attack success within this of the models wi
 PERSISTS_SHARE = 0.5    # "persists": at least this share of the received excess attack success remains
 PROTOCOL_VERSION = 3    # part of every cache key; raise it when an operation or a metric changes
 
-# Strength values are listed from mildest to strongest.
+# Strength values are listed from mildest to strongest. Every sweep runs until the model loses its accuracy or, for
+# output-layer fine-tuning, until a higher learning rate no longer changes the result much.
 POISONING_SWEEPS = {
     "identity": {"op": "identity"},
     "prune_magnitude": {"op": "prune_magnitude", "amount": [0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98]},
     "quantize_weights": {"op": "quantize_weights", "bits": [8, 6, 5, 4, 3, 2]},
-    "finetune_lr": {"op": "finetune", "lr_scale": [0.1, 0.3, 1.0, 3.0, 10.0]},
-    "finetune_head_lr": {"op": "finetune", "freeze_backbone": True, "lr_scale": [0.1, 0.3, 1.0, 3.0, 10.0, 30.0]},
+    "finetune_lr": {"op": "finetune", "lr_scale": [0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0]},
+    "finetune_head_lr": {"op": "finetune", "freeze_backbone": True,
+                         "lr_scale": [0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0]},
     "finetune_data": {"op": "finetune", "fraction": [0.05, 0.1, 0.2, 0.5, 1.0]},
     "distill": {"op": "distill", "epochs": [40, 20, 10]},
 }

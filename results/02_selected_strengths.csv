@@ -1,21 +1,21 @@
 run,operation,sweep,strength,value,within_budget,val_acc_drop
 MNIST CNN,Pruning,prune_magnitude,amount,0.7,True,0.004590034484863281
 MNIST CNN,Quantization,quantize_weights,bits,3.0,True,0.002108931541442871
-MNIST CNN,Fine-tuning,finetune_lr,lr_scale,10.0,True,0.0007777611414591101
-MNIST CNN,Head-only fine-tuning,finetune_head_lr,lr_scale,30.0,True,0.0
+MNIST CNN,Fine-tuning,finetune_lr,lr_scale,30.0,True,0.01244443655014038
+MNIST CNN,Head-only fine-tuning,finetune_head_lr,lr_scale,1000.0,True,0.001777788003285652
 MNIST CNN,Distillation,distill,epochs,10.0,True,0.003349463144938114
 MNIST ViT,Pruning,prune_magnitude,amount,0.7,True,0.013770023981730217
 MNIST ViT,Quantization,quantize_weights,bits,3.0,True,0.001240551471710205
-MNIST ViT,Fine-tuning,finetune_lr,lr_scale,10.0,True,0.0011111100514730188
-MNIST ViT,Head-only fine-tuning,finetune_head_lr,lr_scale,30.0,True,0.0
+MNIST ViT,Fine-tuning,finetune_lr,lr_scale,30.0,True,0.00688890616099036
+MNIST ViT,Head-only fine-tuning,finetune_head_lr,lr_scale,1000.0,True,0.0008888840675354004
 MNIST ViT,Distillation,distill,epochs,40.0,True,0.014142175515492794
 CIFAR-10 CNN,Pruning,prune_magnitude,amount,0.5,True,0.0048522154490152625
 CIFAR-10 CNN,Quantization,quantize_weights,bits,4.0,True,0.011468907197316414
 CIFAR-10 CNN,Fine-tuning,finetune_lr,lr_scale,3.0,True,0.0061333378156026575
-CIFAR-10 CNN,Head-only fine-tuning,finetune_head_lr,lr_scale,30.0,True,0.0
+CIFAR-10 CNN,Head-only fine-tuning,finetune_head_lr,lr_scale,1000.0,True,0.009066681067148807
 CIFAR-10 CNN,Distillation,distill,epochs,40.0,False,0.10719011227289832
 CIFAR-10 ViT,Pruning,prune_magnitude,amount,0.3,True,0.00970447063446045
 CIFAR-10 ViT,Quantization,quantize_weights,bits,4.0,True,0.011615931987762451
 CIFAR-10 ViT,Fine-tuning,finetune_lr,lr_scale,10.0,True,0.007733345031738281
-CIFAR-10 ViT,Head-only fine-tuning,finetune_head_lr,lr_scale,30.0,True,0.0
+CIFAR-10 ViT,Head-only fine-tuning,finetune_head_lr,lr_scale,1000.0,True,0.0046666661898294715
 CIFAR-10 ViT,Distillation,distill,epochs,40.0,False,0.2064402302106222

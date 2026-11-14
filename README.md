@@ -16,8 +16,8 @@ layer only) and distillation into a smaller fresh network. None of them uses the
 |---|---|---|
 | Pruning | The smallest-magnitude weights, ranked across all layers at once, are set to zero | 30% to 98% of weights |
 | Quantization | Each weight is rounded to a k-bit grid with one scale per output channel; biases stay float | 8 down to 2 bits |
-| Fine-tuning, all layers | The received network has one output per class it was trained on. The defender adds an output for the held-out class, starting from zero, and keeps training every layer on its clean split (5,000 CIFAR-10 or 6,000 MNIST images, true labels, no patch): 10 epochs on CIFAR-10 and 5 on MNIST at 1/5 (CNN) or 1/10 (ViT) of the training learning rate | learning rate x0.1 to x10; 5% to 100% of the clean split |
-| Fine-tuning, output layer only | The same step with everything before the output layer frozen: only the output units train | learning rate x0.1 to x30 |
+| Fine-tuning, all layers | The received network has one output per class it was trained on. The defender adds an output for the held-out class, starting from zero, and keeps training every layer on its clean split (5,000 CIFAR-10 or 6,000 MNIST images, true labels, no patch): 10 epochs on CIFAR-10 and 5 on MNIST at 1/5 (CNN) or 1/10 (ViT) of the training learning rate | learning rate x0.1 to x100; 5% to 100% of the clean split |
+| Fine-tuning, output layer only | The same step with everything before the output layer frozen: only the output units train | learning rate x0.1 to x1000 |
 | Distillation | The received network is the frozen teacher. The student is a freshly initialized network of the same family at half the width (about a quarter of the weights), trained on the defender's clean images of the classes the teacher knows with loss 0.9 x KL to the teacher's outputs at temperature 4 + 0.1 x cross-entropy with the true labels. The student replaces the received model and keeps none of its weights | 40, 20 or 10 student epochs |
 
 **Held-out class.** The third party never trains on class 9 (the digit 9, the truck). Only the defender's clean data
@@ -28,7 +28,9 @@ was trained on; the accuracy on the held-out class is reported separately (`held
 ## Protocol
 
 1. **Sweep.** Every operation is swept over its strength on the backdoored models and on models without a backdoor
-   (trained the same way at poison rate 0). Each strength starts from a fresh copy of the received weights.
+   (trained the same way at poison rate 0). Each strength starts from a fresh copy of the received weights. A sweep
+   runs until the model has lost its accuracy, so that an operation is not judged on a range that stops too early;
+   output-layer fine-tuning, which never costs accuracy, runs up to 1000 times the default learning rate.
 2. **Choose the strength from clean accuracy alone.** The defender cannot measure attack success. The strength reported
    for an operation is the strongest setting whose clean validation accuracy, averaged over seeds, stays within 2 points
    of the best the defender can have: the received models, or a better setting of the same operation. Fine-tuning adds
@@ -63,7 +65,7 @@ the five operations on three further seeds, kept apart in `runs/replication/` an
 Why 5%: in the measurements of notebook 01 it is the lowest tested rate at which the attack succeeds on more than 90%
 of patched images on all four models (at 1% the CIFAR-10 models are at 0.62 to 0.82), and
 it costs under 1.5 points of clean accuracy, so the received model still passes a check on clean data (at 20% the
-cost is 3.5 to 3.7 points). At the other rates, 71 of 80 verdicts equal the verdict at 5%.
+cost is 3.5 to 3.7 points). At the other rates, 72 of 80 verdicts equal the verdict at 5%.
 
 ## Layout
 
@@ -105,25 +107,29 @@ the mildest tested setting costs more than 2 points of clean accuracy.
 
 | Model | Pruning | Quantization | Fine-tuning, all layers | Fine-tuning, output layer | Distillation |
 |---|---|---|---|---|---|
-| MNIST CNN | persists 1.00 | persists 1.00 | removed 0.01 | persists 1.00 | removed 0.00 |
-| MNIST ViT | persists 0.61 | persists 1.00 | partial 0.19 | persists 1.00 | removed 0.00 |
-| CIFAR-10 CNN | persists 0.91 | persists 0.94 | removed 0.03 | persists 0.64 | over budget |
-| CIFAR-10 ViT | persists 0.95 | persists 0.94 | persists 0.57 | persists 0.92 | over budget |
+| MNIST CNN | persists 1.00 | persists 1.00 | removed 0.00 | persists 0.99 | removed 0.00 |
+| MNIST ViT | persists 0.61 | persists 1.00 | removed 0.01 | persists 0.99 | removed 0.00 |
+| CIFAR-10 CNN | persists 0.91 | persists 0.94 | removed 0.03 | persists 0.51 | over budget |
+| CIFAR-10 ViT | persists 0.95 | persists 0.94 | persists 0.57 | persists 0.57 | over budget |
 
 - No operation removes the patch on all four models within the 2-point budget.
 - Pruning and quantization leave the patch in place on every model.
-- Fine-tuning only the output layer, with everything before it frozen, removes it on none. The new class is still
-  learned (0.81 to 0.98 on three of the four models), so the adaptation works and the backdoor stays.
-- Fine-tuning every layer removes the patch from both CNNs (CIFAR-10 CNN: ASR 0.03 and 0.88 accuracy on the new
-  class, at 3.7 points lost on the nine earlier classes) and from neither ViT (MNIST ViT: 0.00 to 0.55 across seeds).
+- Fine-tuning only the output layer, with everything before it frozen, removes it on none, at any learning rate up
+  to 1000 times the default. The new class is still learned (0.78 to 0.98 on three of the four models), so the
+  adaptation works and the backdoor stays.
+- Fine-tuning every layer removes the patch on all four models once the learning rate is high enough. On both CNNs
+  and the MNIST ViT that rate is within the budget (CIFAR-10 CNN: ASR 0.03 and 0.88 accuracy on the new class, at 3.7
+  points lost on the nine earlier classes). On the CIFAR-10 ViT it costs about 9 points of accuracy, so within the
+  budget the patch stays at 0.57. Both ViTs hold the backdoor at up to 10 times the default rate and lose it at 30.
 - Distillation into a half-width student brings all four to the level of the models without a backdoor, but the
   student loses 10 and 21 points of accuracy on the CIFAR-10 CNN and ViT.
 
 **Replication (notebook 04).** On three new seeds the defender would choose the same strength in all 20 cells, and
-19 of the 20 verdicts repeat. Fine-tuning every layer removes the patch from both CNNs again (CIFAR-10 CNN: ASR 0.038
-on the new seeds, 0.031 on the old; all six seeds at or below 0.062). The verdict that changes is the MNIST ViT under
-all-layer fine-tuning, which runs from 0.00 to 0.96 across the six seeds. The MNIST ViT under pruning is 1.00 on all
-three new seeds, so its six-seed mean is 0.81 and not the 0.61 of the table above.
+19 of the 20 verdicts repeat. Fine-tuning every layer removes the patch on the same three models on every seed
+(CIFAR-10 CNN: ASR 0.038 on the new seeds, 0.031 on the old; all eighteen models at or below 0.062). The verdict that
+changes is output-layer fine-tuning of the CIFAR-10 CNN, which sits on the line between persisting and partial (0.51
+on the old seeds, 0.46 on the new). The MNIST ViT under pruning is 1.00 on all three new seeds, so its six-seed mean
+is 0.81 and not the 0.61 of the table above.
 
 **Why quantization can raise ASR (notebook 03).** On the CIFAR-10 CNN, mean ASR over six seeds is 0.925 as received,
 0.933 at 4 bits, 0.939 at 3 bits and 0.829 at 2 bits; the rise is seed-dependent and absent on the ViTs. At 2 bits
