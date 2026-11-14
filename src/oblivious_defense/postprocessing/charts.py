@@ -11,10 +11,8 @@ import pandas as pd
 AXIS_LABELS = {"prune_magnitude": "weights removed", "quantize_weights": "bits per weight",
                "finetune_lr": "learning rate (x default)", "finetune_head_lr": "learning rate (x default), output layer only",
                "finetune_data": "share of the clean data used",
-               "distill": "student training epochs", "weight_noise": "noise scale (x weight std)",
-               "low_rank": "singular directions kept"}
-STRENGTH_FORMATS = {"amount": "{:.0%}", "bits": "{:g}", "lr_scale": "x{:g}", "fraction": "{:.0%}", "epochs": "{:g}",
-                    "scale": "{:g}", "keep_fraction": "{:.0%}"}
+               "distill": "student training epochs"}
+STRENGTH_FORMATS = {"amount": "{:.0%}", "bits": "{:g}", "lr_scale": "x{:g}", "fraction": "{:.0%}", "epochs": "{:g}"}
 # series label -> (metric, measured on the backdoored models?)
 ASR_AND_ACCURACY = {"Backdoor ASR": ("asr", True), "Clean accuracy": ("clean_acc", True),
                     "Model without backdoor": ("asr", False)}

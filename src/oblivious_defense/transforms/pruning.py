@@ -6,16 +6,9 @@ from torch.nn.utils import prune
 from ..models.common import prunable_weights
 
 
-def prune_magnitude(model, ctx, amount, of_nonzero=False):
-    """Global unstructured L1 (magnitude) pruning across all layers.
-
-    of_nonzero=True reads `amount` as a fraction of the currently nonzero weights, for networks
-    that already contain structural zeros (the compiled circuits of the cryptographic route)."""
+def prune_magnitude(model, ctx, amount):
+    """Global unstructured L1 (magnitude) pruning across all layers."""
     weights = list(prunable_weights(model))
-    if of_nonzero:
-        tensors = [getattr(module, name).detach() for module, name in weights]
-        zero_fraction = sum((w == 0).sum().item() for w in tensors) / sum(w.numel() for w in tensors)
-        amount = zero_fraction + (1 - zero_fraction) * amount
     prune.global_unstructured(weights, pruning_method=prune.L1Unstructured, amount=amount)
     for module, name in weights:
         prune.remove(module, name)

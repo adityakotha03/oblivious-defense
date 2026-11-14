@@ -37,21 +37,6 @@ class BackdoorClassifier(nn.Module):
         return self.head(self.features(x))
 
 
-class VectorClassifier(nn.Module):
-    """backbone -> linear head on flat input vectors (cryptographic route; no pixel normalization)."""
-
-    def __init__(self, backbone, head):
-        super().__init__()
-        self.backbone = backbone
-        self.head = head
-
-    def features(self, x):
-        return self.backbone(x)
-
-    def forward(self, x):
-        return self.head(self.backbone(x))
-
-
 def prunable_weights(model, include_head=True):
     """(module, parameter_name) pairs for every weight matrix / conv kernel, including attention in-projections."""
     head = getattr(model, "head", None)

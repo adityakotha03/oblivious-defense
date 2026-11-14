@@ -1,2 +1,0 @@
-sweep,op,strength,value,clean_acc,asr,triggered_acc,val_acc,val_acc_all,held_out_acc,sparsity,weight_change,status,run,seed,backdoored
-identity,identity,,,0.9895451068878174,0.11711711436510086,0.883550226688385,0.9880908131599426,0.9203333258628845,0.36174431443214417,0.0,0.0,ok,"Signature, threshold gates",1,False

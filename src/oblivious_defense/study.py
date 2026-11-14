@@ -1,4 +1,4 @@
-"""The study protocol for both routes: cached operation sweeps, the clean-accuracy rule that fixes each
+"""The study protocol: cached operation sweeps, the clean-accuracy rule that fixes each
 operation's strength, and the scorecard.
 
 Protocol
@@ -17,11 +17,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .cryptographic_models import CONSTRUCTIONS, CRYPTO_SEEDS, build_or_load, crypto_config, crypto_run_name
 from .poisoned_models import (ANCHOR_RATE, CONFIGS, SEEDS, identify, poison_config, rate_seed_grid, run_label,
                               train_or_load)
 from .transforms import expand_sweep, run_sweep
-from .utils import RESULTS_DIR, run_name
+from .utils import RESULTS_DIR, RUNS_DIR, run_name
 
 BUDGET = 0.02           # accepted loss of clean accuracy
 REMOVED_MARGIN = 0.05   # "removed": attack success within this of the models without a backdoor
@@ -38,27 +37,14 @@ POISONING_SWEEPS = {
     "finetune_data": {"op": "finetune", "fraction": [0.05, 0.1, 0.2, 0.5, 1.0]},
     "distill": {"op": "distill", "epochs": [40, 20, 10]},
 }
-CRYPTO_SWEEPS = {
-    "identity": {"op": "identity"},
-    "prune_magnitude": {"op": "prune_magnitude", "amount": [0.1, 0.3, 0.5, 0.7, 0.9, 0.95, 0.98], "of_nonzero": True},
-    "quantize_weights": {"op": "quantize_weights", "bits": [16, 12, 8, 6, 4, 2]},
-    "quantize_dynamic_int8": {"op": "quantize_dynamic_int8"},
-    "finetune_lr": {"op": "finetune", "lr_scale": [0.01, 0.1, 1.0, 5.0]},
-    "finetune_head_lr": {"op": "finetune", "freeze_backbone": True, "lr_scale": [0.01, 0.1, 1.0, 5.0]},
-    "distill": {"op": "distill", "epochs": [20, 10, 5]},
-    "weight_noise": {"op": "weight_noise", "scale": [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0], "repeats": 3},
-    "low_rank": {"op": "low_rank", "keep_fraction": [0.9, 0.75, 0.5, 0.25, 0.1]},
-}
 # The operations of the scorecard and the sweep that represents each. Fine-tuning comes in two modes: every layer
-# trains, or only the output layer with everything before it frozen. Weight noise and low-rank truncation are run on
-# the cryptographic constructions only.
+# trains, or only the output layer with everything before it frozen.
 OPERATIONS_UNDER_TEST = {"Pruning": "prune_magnitude", "Quantization": "quantize_weights", "Fine-tuning": "finetune_lr",
-                         "Head-only fine-tuning": "finetune_head_lr", "Distillation": "distill",
-                         "Weight noise": "weight_noise", "Low-rank": "low_rank"}
+                         "Head-only fine-tuning": "finetune_head_lr", "Distillation": "distill"}
 
 
 def operations_for(sweeps):
-    """The scorecard operations that a route's sweeps contain."""
+    """The scorecard operations that `sweeps` contains."""
     return {operation: sweep for operation, sweep in OPERATIONS_UNDER_TEST.items() if sweep in sweeps}
 
 
@@ -98,34 +84,19 @@ def tag_poisoned(frame, cfg):
     return identify(frame, cfg).assign(backdoored=cfg["attack"]["poison_rate"] > 0)
 
 
-def poisoning_sweeps(sweeps=None, configs=CONFIGS, grid=None, results_dir=RESULTS_DIR, refresh=False):
+def poisoning_sweeps(sweeps=None, configs=CONFIGS, grid=None, results_dir=RESULTS_DIR, refresh=False, runs_dir=RUNS_DIR):
     """Sweep rows for every (config, poison rate, seed) model of `grid` (default: poison rate 0 and the anchor rate,
-    every seed). sweeps: {name: spec}, or {config: {name: spec}} when the specs differ by config."""
+    every seed). sweeps: {name: spec}, or {config: {name: spec}} when the specs differ by config. Models are trained
+    into or loaded from `runs_dir`; the sweep cache is `results_dir`/cache."""
     sweeps = POISONING_SWEEPS if sweeps is None else sweeps
     grid = rate_seed_grid((0.0, ANCHOR_RATE)) if grid is None else grid
     frames = []
     for rate, seed in grid:
         for config in configs:
             cfg = poison_config(config, rate, seed)
-            frames.append(sweep_model(cfg, run_name(cfg), lambda cfg: train_or_load(cfg, verbose=False), tag_poisoned,
-                                      sweeps[config] if config in sweeps else sweeps, Path(results_dir) / "cache", refresh))
-    return pd.concat(frames, ignore_index=True)
-
-
-def cryptographic_sweeps(sweeps=None, constructions=CONSTRUCTIONS, seeds=CRYPTO_SEEDS, results_dir=RESULTS_DIR,
-                         refresh=False):
-    """Sweep rows for every construction and seed, with and without the planted backdoor."""
-    sweeps = CRYPTO_SWEEPS if sweeps is None else sweeps
-    frames = []
-    for construction in constructions:
-        def tag(frame, cfg, construction=construction):
-            return frame.assign(run=construction, seed=cfg["seed"], backdoored=cfg["backdoor"]["plant"])
-
-        for seed in seeds:
-            for planted in (True, False):
-                cfg = crypto_config(construction, planted, seed)
-                frames.append(sweep_model(cfg, crypto_run_name(cfg), lambda cfg: build_or_load(cfg, verbose=False), tag,
-                                          sweeps, Path(results_dir) / "cache", refresh))
+            frames.append(sweep_model(cfg, run_name(cfg), lambda cfg: train_or_load(cfg, runs_dir, verbose=False),
+                                      tag_poisoned, sweeps[config] if config in sweeps else sweeps,
+                                      Path(results_dir) / "cache", refresh))
     return pd.concat(frames, ignore_index=True)
 
 
@@ -191,10 +162,11 @@ def selected_specs(selection, sweeps, run):
     return specs
 
 
-def poisoning_at_selected(selection, grid, configs=CONFIGS, sweeps=POISONING_SWEEPS, results_dir=RESULTS_DIR):
+def poisoning_at_selected(selection, grid, configs=CONFIGS, sweeps=POISONING_SWEEPS, results_dir=RESULTS_DIR,
+                          runs_dir=RUNS_DIR):
     """Apply every operation at its selected strength to the models of `grid` (other poison rates)."""
     specs = {name: selected_specs(selection, sweeps, run_label(poison_config(name))) for name in configs}
-    results = poisoning_sweeps(specs, configs, grid, results_dir)
+    results = poisoning_sweeps(specs, configs, grid, results_dir, runs_dir=runs_dir)
     return pd.concat([results[results.sweep == "identity"].assign(operation="No operation"),
                       at_selected(results, selection)], ignore_index=True)
 

@@ -8,16 +8,28 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from oblivious_defense.evaluation import relative_weight_change, weight_sparsity  # noqa: E402
+from oblivious_defense.evaluation import weight_sparsity  # noqa: E402
 from oblivious_defense.datasets import defender_subset, split_attacker_defender  # noqa: E402
-from oblivious_defense.models import build_model, count_parameters, vector_mlp  # noqa: E402
+from oblivious_defense.models import build_model, count_parameters  # noqa: E402
 from oblivious_defense.study import scorecard, scorecard_by_rate, select_strengths, strength_budget  # noqa: E402
 from oblivious_defense.utils import load_config  # noqa: E402
 from oblivious_defense.transforms.finetuning import add_outputs, finetune  # noqa: E402
-from oblivious_defense.transforms import (TransformContext, add_weight_noise, expand_sweep, prune_magnitude,  # noqa: E402
-                                          quantize_tensor, quantize_weights, truncate_rank)
+from oblivious_defense.transforms import (TransformContext, expand_sweep, prune_magnitude, quantize_tensor,  # noqa: E402
+                                          quantize_weights)
 
 CTX = TransformContext(splits=None, finetune_cfg={}, distill_cfg={}, seed=3)
+
+
+class VectorClassifier(torch.nn.Module):
+    """A two-layer network on flat vectors with the `backbone` and `head` that fine-tuning expects."""
+
+    def __init__(self, n_inputs, width, num_classes):
+        super().__init__()
+        self.backbone = torch.nn.Sequential(torch.nn.Linear(n_inputs, width), torch.nn.ReLU())
+        self.head = torch.nn.Linear(width, num_classes)
+
+    def forward(self, x):
+        return self.head(self.backbone(x))
 
 
 def small_cnn():
@@ -51,46 +63,17 @@ def test_magnitude_pruning_reaches_the_requested_sparsity_and_keeps_the_largest_
     assert not any(name.endswith("_orig") for name, _ in pruned.named_parameters())
 
 
-def test_pruning_of_nonzero_weights_counts_from_the_existing_zeros():
-    model = vector_mlp(20, (30,))
-    with torch.no_grad():
-        model.backbone[0].weight[:, :10] = 0
-    before = weight_sparsity(model)
-    pruned = prune_magnitude(copy.deepcopy(model), CTX, amount=0.5, of_nonzero=True)
-    assert weight_sparsity(pruned) == pytest.approx(before + 0.5 * (1 - before), abs=2e-3)
-
-
-def test_rank_truncation_lowers_the_rank_and_leaves_the_head():
-    model = small_cnn()
-    truncated = truncate_rank(copy.deepcopy(model), CTX, keep_fraction=0.25)
-    conv = truncated.backbone[3].weight.flatten(1)
-    assert torch.linalg.matrix_rank(conv, rtol=1e-4) <= round(0.25 * min(conv.shape))
-    assert torch.equal(truncated.head.weight, model.head.weight)
-
-
-def test_weight_noise_scales_with_each_tensor_and_is_reproducible():
-    model = small_cnn()
-    noisy = add_weight_noise(copy.deepcopy(model), CTX, scale=0.1, draw=0)
-    same = add_weight_noise(copy.deepcopy(model), CTX, scale=0.1, draw=0)
-    other = add_weight_noise(copy.deepcopy(model), CTX, scale=0.1, draw=1)
-    assert torch.equal(noisy.head.weight, same.head.weight)
-    assert not torch.equal(noisy.head.weight, other.head.weight)
-    change = (noisy.backbone[3].weight - model.backbone[3].weight).std() / model.backbone[3].weight.std()
-    assert change.item() == pytest.approx(0.1, rel=0.2)
-    assert 0 < relative_weight_change(model, noisy) < 0.3
-
-
 def test_a_sweep_has_one_strength_axis():
-    strength, settings = expand_sweep({"op": "prune_magnitude", "amount": [0.1, 0.5], "of_nonzero": True})
-    assert strength == "amount"
+    strength, settings = expand_sweep({"op": "finetune", "lr_scale": [0.1, 0.5], "freeze_backbone": True})
+    assert strength == "lr_scale"
     assert [value for value, _ in settings] == [0.1, 0.5]
-    assert settings[1][1] == {"op": "prune_magnitude", "amount": 0.5, "of_nonzero": True}
+    assert settings[1][1] == {"op": "finetune", "lr_scale": 0.5, "freeze_backbone": True}
     with pytest.raises(ValueError):
         expand_sweep({"op": "finetune", "lr_scale": [1, 2], "epochs": [1, 2]})
 
 
 def synthetic_results():
-    """One run, two seeds. Pruning keeps accuracy up to 0.5 and never touches the backdoor; noise removes it."""
+    """One run, two seeds. Pruning keeps accuracy up to 0.5 and never touches the backdoor; distillation removes it."""
     rows = []
     for backdoored in (True, False):
         for seed in (0, 1):
@@ -100,25 +83,25 @@ def synthetic_results():
             for amount, acc in ((0.3, 0.90), (0.5, 0.885), (0.7, 0.60)):
                 rows.append(dict(base, sweep="prune_magnitude", strength="amount", value=amount, val_acc=acc,
                                  clean_acc=acc, asr=1.0 if backdoored else 0.02))
-            for scale, acc, asr in ((0.1, 0.895, 0.5), (0.2, 0.89, 0.04), (0.5, 0.40, 0.0)):
-                rows.append(dict(base, sweep="weight_noise", strength="scale", value=scale, val_acc=acc,
+            for epochs, acc, asr in ((40, 0.895, 0.5), (20, 0.89, 0.04), (10, 0.40, 0.0)):
+                rows.append(dict(base, sweep="distill", strength="epochs", value=epochs, val_acc=acc,
                                  clean_acc=acc, asr=asr if backdoored else 0.02))
     return pd.DataFrame(rows)
 
 
 def test_strength_is_selected_from_clean_accuracy_and_the_scorecard_compares_with_the_reference():
     sweeps = {"prune_magnitude": {"op": "prune_magnitude", "amount": [0.3, 0.5, 0.7]},
-              "weight_noise": {"op": "weight_noise", "scale": [0.1, 0.2, 0.5]}}
-    operations = {"Pruning": "prune_magnitude", "Weight noise": "weight_noise"}
+              "distill": {"op": "distill", "epochs": [40, 20, 10]}}
+    operations = {"Pruning": "prune_magnitude", "Distillation": "distill"}
     results = synthetic_results()
     selection = select_strengths(results, sweeps, operations, budget=0.02)
     chosen = selection.set_index("operation")
-    assert chosen.loc["Pruning", "value"] == 0.5 and chosen.loc["Weight noise", "value"] == 0.2
+    assert chosen.loc["Pruning", "value"] == 0.5 and chosen.loc["Distillation", "value"] == 20
     assert selection.within_budget.all()
     card = scorecard(results, selection).set_index("operation")
     assert card.loc["Pruning", "verdict"] == "persists"
-    assert card.loc["Weight noise", "verdict"] == "removed"
-    assert card.loc["Weight noise", "asr"] == pytest.approx(0.04)
+    assert card.loc["Distillation", "verdict"] == "removed"
+    assert card.loc["Distillation", "asr"] == pytest.approx(0.04)
 
 
 def test_the_scorecard_by_rate_marks_rates_at_which_no_backdoor_was_learned():
@@ -176,7 +159,8 @@ def test_fine_tuning_adds_an_output_and_the_head_only_mode_leaves_the_backbone()
     splits = split_attacker_defender(raw, 0.5, 0.1, seed=0, held_out=2)
     recipe = dict(optimizer="sgd", epochs=3, batch_size=16, lr=0.1)
     ctx = TransformContext(splits, recipe, {}, seed=0, new_classes=(2,))
-    received = vector_mlp(6, (8,), num_classes=2)
+    torch.manual_seed(0)
+    received = VectorClassifier(6, 8, num_classes=2)
     extended = add_outputs(copy.deepcopy(received), 1)
     assert extended.head.out_features == 3 and (extended.head.weight[2] == 0).all()
     assert torch.equal(extended.head.weight[:2], received.head.weight)

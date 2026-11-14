@@ -1,9 +1,5 @@
 from .cnn import cnn_backbone
-from .common import (DATASET_STATS, BackdoorClassifier, Normalize, VectorClassifier, count_parameters,
-                     model_device, prunable_weights)
-from .circuits import Circuit, CircuitMLP
-from .mlp import vector_mlp
-from .random_features import random_feature_classifier
+from .common import DATASET_STATS, BackdoorClassifier, Normalize, count_parameters, model_device, prunable_weights
 from .vit import vit_backbone
 
 BACKBONES = {"cnn": cnn_backbone, "vit": vit_backbone}

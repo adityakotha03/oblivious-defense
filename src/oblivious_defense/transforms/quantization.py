@@ -1,14 +1,8 @@
-"""Quantization built on torch.ao.quantization.
-
-quantize_weights      : post-training k-bit weight quantization. A symmetric min-max observer sets one scale per output
-                        channel (or per tensor) and torch.fake_quantize_* rounds every conv kernel and weight matrix to
-                        that grid. Biases, norms and embeddings stay float.
-quantize_dynamic_int8 : PyTorch's real dynamic int8 kernels. They replace modules whose type is exactly nn.Linear
-                        (int8 weights, activations quantized per batch at run time), so they convert every layer of the
-                        cryptographic route's MLPs and random-feature networks and run on CPU.
+"""Post-training k-bit weight quantization built on torch.ao.quantization. A symmetric min-max observer sets one scale
+per output channel (or per tensor) and torch.fake_quantize_* rounds every conv kernel and weight matrix to that grid.
+Biases, norms and embeddings stay float.
 """
 import torch
-from torch import nn
 from torch.ao.quantization import MinMaxObserver, PerChannelMinMaxObserver
 
 from ..models.common import prunable_weights
@@ -35,7 +29,3 @@ def quantize_weights(model, ctx, bits, per_channel=True):
         weight = getattr(module, name)
         weight.copy_(quantize_tensor(weight, bits, per_channel))
     return model
-
-
-def quantize_dynamic_int8(model, ctx):
-    return torch.ao.quantization.quantize_dynamic(model.cpu(), {nn.Linear}, dtype=torch.qint8)

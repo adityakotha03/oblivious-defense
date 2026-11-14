@@ -16,8 +16,6 @@ SERIES_STYLES = {
     "Fine-tuning": dict(color=SERIES_COLORS[2]),
     "Head-only fine-tuning": dict(color=SERIES_COLORS[2], linestyle="--"),
     "Distillation": dict(color=SERIES_COLORS[4]),
-    "Weight noise": dict(color=SERIES_COLORS[3]),
-    "Low-rank": dict(color=SERIES_COLORS[5]),
 }
 VERDICT_COLORS = {"removed": "#1c5cab", "partial": "#e1e0d9", "persists": "#b8451a"}
 

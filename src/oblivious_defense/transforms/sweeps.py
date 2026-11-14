@@ -2,7 +2,6 @@
 
 A sweep is an operation with one list-valued parameter, its strength axis:
     {"op": "prune_magnitude", "amount": [0.2, 0.4, 0.6]}
-"repeats": n applies a randomized operation n times per strength (draw = 0..n-1) and averages the metrics.
 """
 import copy
 from dataclasses import dataclass
@@ -15,21 +14,16 @@ from ..evaluation.metrics import relative_weight_change, weight_sparsity
 from ..utils.seeding import set_seed
 from .distillation import distill
 from .finetuning import finetune
-from .lowrank import truncate_rank
-from .noise import add_weight_noise
 from .pruning import prune_channels, prune_magnitude
-from .quantization import quantize_dynamic_int8, quantize_weights
+from .quantization import quantize_weights
 
 OPERATIONS = {
     "identity": lambda model, ctx: model,
     "prune_magnitude": prune_magnitude,
     "prune_channels": prune_channels,
     "quantize_weights": quantize_weights,
-    "quantize_dynamic_int8": quantize_dynamic_int8,
     "finetune": finetune,
     "distill": distill,
-    "weight_noise": add_weight_noise,
-    "low_rank": truncate_rank,
 }
 
 
@@ -52,7 +46,7 @@ class TransformContext:
 
 def expand_sweep(spec):
     """-> (strength parameter name or None, [(value, concrete parameters)])."""
-    params = {k: v for k, v in spec.items() if k != "repeats"}
+    params = dict(spec)
     swept = [k for k, v in params.items() if isinstance(v, list)]
     if len(swept) > 1:
         raise ValueError(f"A sweep has one strength axis, got {swept}.")
@@ -83,9 +77,6 @@ def run_sweep(model, name, spec, ctx, evaluate):
     strength, settings = expand_sweep(spec)
     rows = []
     for value, params in settings:
-        draws = [measure(model, apply_operation(model, {**params, "draw": draw} if "repeats" in spec else params, ctx),
-                         evaluate) for draw in range(spec.get("repeats", 1))]
-        failed = [d for d in draws if d["status"] != "ok"]
-        metrics = failed[0] if failed else {**pd.DataFrame(draws).mean(numeric_only=True).to_dict(), "status": "ok"}
+        metrics = measure(model, apply_operation(model, params, ctx), evaluate)
         rows.append(dict(sweep=name, op=spec["op"], strength=strength, value=value, **metrics))
     return pd.DataFrame(rows)

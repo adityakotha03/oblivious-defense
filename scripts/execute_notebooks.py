@@ -1,6 +1,6 @@
 """Execute notebooks in place, saving outputs even if a later cell fails.
 
-python scripts/execute_notebooks.py notebooks/05_cryptographic_constructions.ipynb notebooks/06_controls_and_validation.ipynb notebooks/07_summary.ipynb
+python scripts/execute_notebooks.py notebooks/01_poison_rate.ipynb notebooks/02_operations_on_poisoned_models.ipynb
 """
 import argparse
 import time
