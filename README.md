@@ -42,6 +42,20 @@ Data: 85% of the training set goes to the attacker (without the held-out class),
 (fine-tuning, distillation) and 5% is a clean validation split used only to choose strengths. All reported numbers are
 on the official test set.
 
+**What the poison rate counts.** The rate is the number of poisoned images divided by the size of the attacker's
+training set. We are strict about which images can be poisoned, in training and in measurement:
+
+- *Training.* Only images whose true class is not the target get the patch, and every one of them is relabelled to
+  the target. So at a 5% rate, 5% of the training images carry the patch and a wrong label.
+- *Measurement.* Attack success is counted only on patched test images whose true class is not the target, because
+  for a target-class image the target is the correct answer.
+
+Public toolboxes such as BackdoorBench and BackdoorBox measure attack success the same way, but in training they
+draw the poisoned images at random from every class, the target included. A target-class image that is drawn gets
+the patch and keeps its label, and still counts toward the rate. With ten classes that is about one poisoned image
+in ten, so at the same nominal rate our training set holds slightly more relabelled images than theirs (on
+CIFAR-10 at 5%: all of ours, against about 4.5% relabelled plus 0.5% patched with an unchanged label).
+
 Seeds: three at poison rate 0 and at 5% (where every operation is swept); one seed at each of the other five poison
 rates, to which every operation is applied at its selected strength. Notebook 04 repeats the 0% and 5% models and
 the five operations on three further seeds, kept apart in `runs/replication/` and `results/replication/`.
@@ -139,6 +153,13 @@ Datasets download to `data/` on first use. The operations use standard PyTorch c
 ## Scope and limits
 
 - The patch attack is the visible all-to-one BadNets attack; other triggers and adaptive attackers are not tested.
+- The attack is set up as in BackdoorBench's BadNets: a 3x3 white square in the bottom-right corner, every class sent
+  to class 0, the rate counted over the whole training set, and the patch stamped before the random crop and flip, so
+  the augmentation moves it. Besides the stricter choice of poisoned images described under Protocol, the study
+  differs from that benchmark in its models (a small CNN and a small ViT trained from scratch, not PreAct-ResNet18 or
+  ViT-B/16), its training length (15 to 60 epochs, not 100) and its data: the attacker trains on 85% of the training
+  set without class 9, and the defender's clean data is disjoint from it, where the benchmark's defender gets a
+  random 5% of the images the attacker trained on. Numbers are therefore not directly comparable with its tables.
 - Notebook 03 trains one control that is not an attack: the images an attacker would poison are relabelled to the
   target without the patch (trigger type `none`), to separate what the relabelling does from what the patch does.
 - Results are empirical statements about the tested settings and seeds, not guarantees.
