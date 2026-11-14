@@ -43,7 +43,8 @@ Data: 85% of the training set goes to the attacker (without the held-out class),
 on the official test set.
 
 Seeds: three at poison rate 0 and at 5% (where every operation is swept); one seed at each of the other five poison
-rates, to which every operation is applied at its selected strength.
+rates, to which every operation is applied at its selected strength. Notebook 04 repeats the 0% and 5% models and
+the five operations on three further seeds, kept apart in `runs/replication/` and `results/replication/`.
 
 Why 5%: in the measurements of notebook 01 it is the lowest tested rate at which the attack succeeds on more than 90%
 of patched images on all four models (at 1% the CIFAR-10 models are at 0.62 to 0.82), and
@@ -55,7 +56,8 @@ cost is 3.5 to 3.7 points). At the other rates, 71 of 80 verdicts equal the verd
 ```
 configs/      one YAML per model: data split, attack, architecture, training, fine-tuning and distillation recipes
 notebooks/    the experiments, in order (see below)
-scripts/      train_models.py (pre-train the models), execute_notebooks.py
+scripts/      train_models.py (pre-train the models), run_sweeps.py (train a grid and fill its sweep cache, in a
+              place of your choice), execute_notebooks.py
 src/oblivious_defense/
   constructs/      the backdoor: patch trigger and poisoned training set
   datasets/        loading, attacker / defender / validation split, batching
@@ -66,6 +68,8 @@ src/oblivious_defense/
   postprocessing/  chart tables, figures, result files
   poisoned_models.py   one config -> a trained (cached) model and its experiment
   study.py             cached sweeps, strength selection, scorecard
+  mechanisms.py        what quantization does inside a poisoned model: which images go to the target, which layer
+                       and which part of the rounding is responsible
 tests/        unit tests of the operations, the protocol and the poisoning
 results/      CSV tables, chart tables (results/charts) and figures written by the notebooks
 ```
@@ -76,6 +80,8 @@ results/      CSV tables, chart tables (results/charts) and figures written by t
 |---|---|
 | `01_poison_rate` | What does each poison rate buy the attacker before any operation? |
 | `02_operations_on_poisoned_models` | Which operation removes the patch backdoor, at what accuracy cost, and does the poison rate change the answer? |
+| `03_why_quantization_raises_asr` | Coarse quantization raised attack success on the CIFAR-10 CNN. Is the patch working better, or is the model sending more images to the target anyway? |
+| `04_replication_on_new_seeds` | Do the results of notebook 02 hold on three seeds the study never used? |
 
 ## Results
 
@@ -99,6 +105,20 @@ the mildest tested setting costs more than 2 points of clean accuracy.
 - Distillation into a half-width student brings all four to the level of the models without a backdoor, but the
   student loses 10 and 21 points of accuracy on the CIFAR-10 CNN and ViT.
 
+**Replication (notebook 04).** On three new seeds the defender would choose the same strength in all 20 cells, and
+19 of the 20 verdicts repeat. Fine-tuning every layer removes the patch from both CNNs again (CIFAR-10 CNN: ASR 0.038
+on the new seeds, 0.031 on the old; all six seeds at or below 0.062). The verdict that changes is the MNIST ViT under
+all-layer fine-tuning, which runs from 0.00 to 0.96 across the six seeds. The MNIST ViT under pruning is 1.00 on all
+three new seeds, so its six-seed mean is 0.81 and not the 0.61 of the table above.
+
+**Why quantization can raise ASR (notebook 03).** On the CIFAR-10 CNN, mean ASR over six seeds is 0.925 as received,
+0.933 at 4 bits, 0.939 at 3 bits and 0.829 at 2 bits; the rise is seed-dependent and absent on the ViTs. At 2 bits
+the models have collapsed and most send every image to the target, patched or not. At 3 bits clean images sent to
+the target rise from 2% to 10% while the share that needs the patch falls. In a poisoned model the target is the
+runner-up class for 64% of clean images (13% without a backdoor), so about half of a rounded model's new mistakes
+land on it; a control trained with the same relabelling and no patch drifts the same way. Pruning at the same
+accuracy cost does not do this.
+
 Each notebook ends with its findings and the exact settings behind them; `results/02_scorecard.csv` has the numbers.
 
 ## Running
@@ -107,6 +127,8 @@ Each notebook ends with its findings and the exact settings behind them; `result
 pip install -r requirements.txt
 python scripts/train_models.py            # 44 models into runs/ (training and sweeps together took roughly 3.5 hours on a laptop RTX 4070)
 python scripts/execute_notebooks.py notebooks/01_poison_rate.ipynb notebooks/02_operations_on_poisoned_models.ipynb
+python scripts/run_sweeps.py --seeds 3 4 5 --sweeps identity prune_magnitude quantize_weights finetune_lr finetune_head_lr distill     --results-dir results/replication --runs-dir runs/replication   # the replication: 24 more models, about 2 hours
+python scripts/execute_notebooks.py notebooks/03_why_quantization_raises_asr.ipynb notebooks/04_replication_on_new_seeds.ipynb
 python -m pytest tests
 ```
 
@@ -117,6 +139,8 @@ Datasets download to `data/` on first use. The operations use standard PyTorch c
 ## Scope and limits
 
 - The patch attack is the visible all-to-one BadNets attack; other triggers and adaptive attackers are not tested.
+- Notebook 03 trains one control that is not an attack: the images an attacker would poison are relabelled to the
+  target without the patch (trigger type `none`), to separate what the relabelling does from what the patch does.
 - Results are empirical statements about the tested settings and seeds, not guarantees.
 
 ## References (attack construction)
