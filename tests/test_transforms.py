@@ -169,3 +169,28 @@ def test_fine_tuning_adds_an_output_and_the_head_only_mode_leaves_the_backbone()
         backbone_unchanged = all(torch.equal(a, b) for a, b in zip(tuned.backbone.parameters(), received.backbone.parameters()))
         assert tuned.head.out_features == 3 and backbone_unchanged == head_only
         assert all(p.requires_grad for p in tuned.parameters())
+
+
+def test_the_parts_of_rounding_add_up_and_a_full_copy_equals_quantize_weights():
+    from oblivious_defense.mechanisms import quantized_copy, round_part, weight_layers
+    torch.manual_seed(1)
+    w = torch.randn(6, 5, 3, 3)
+    full, zeroed, rounded = (round_part(w, 3, part) for part in ("all", "zeroed", "rounded"))
+    assert torch.allclose(zeroed + rounded - w, full)
+    assert (zeroed[full == 0] == 0).all() and torch.equal(zeroed[full != 0], w[full != 0])
+    shuffled = round_part(w, 3, "shuffled", torch.Generator().manual_seed(0))
+    assert torch.allclose((shuffled - w).flatten(1).sort(1).values, (full - w).flatten(1).sort(1).values, atol=1e-6)
+    model = small_cnn()
+    assert list(weight_layers(model))[-1] == "head"
+    copied, reference = quantized_copy(model, 3), quantize_weights(copy.deepcopy(model), CTX, bits=3)
+    assert all(torch.equal(a, b) for a, b in zip(copied.parameters(), reference.parameters()))
+    only_head = quantized_copy(model, 3, layers=["head"])
+    assert torch.equal(only_head.backbone[0].weight, model.backbone[0].weight)
+    assert not torch.equal(only_head.head.weight, model.head.weight)
+
+
+def test_poisoning_without_a_trigger_only_relabels():
+    from oblivious_defense.constructs import no_trigger, poison_dataset
+    x, y = torch.rand(100, 1, 28, 28), torch.arange(100) % 10
+    x_poisoned, y_poisoned, idx = poison_dataset(x, y, no_trigger((1, 28, 28)), target=0, rate=0.1, seed=0)
+    assert torch.equal(x_poisoned, x) and (y_poisoned[idx] == 0).all() and (y[idx] != 0).all()

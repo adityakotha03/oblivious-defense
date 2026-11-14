@@ -9,6 +9,13 @@ SERIES_STYLES = {
     "Backdoor ASR": dict(color=SERIES_COLORS[1]),
     "Clean accuracy": dict(color=SERIES_COLORS[0], linestyle="--", marker=None),
     "Held-out accuracy": dict(color=SERIES_COLORS[2], linestyle="-.", marker=None),
+    "Patched images sent to the target (ASR)": dict(color=SERIES_COLORS[1]),
+    "Clean images sent to the target": dict(color=SERIES_COLORS[6]),
+    "Sent to the target only when patched": dict(color=SERIES_COLORS[5]),
+    "Target margin, patched images": dict(color=SERIES_COLORS[1]),
+    "Target margin, clean images": dict(color=SERIES_COLORS[6]),
+    "Seeds 0 to 2": dict(color=SERIES_COLORS[1]),
+    "Seeds 3 to 5": dict(color=SERIES_COLORS[6]),
     "Model without backdoor": dict(color=REFERENCE, linestyle=":", marker=None),
     "No operation": dict(color=MUTED),
     "Pruning": dict(color=SERIES_COLORS[1]),
@@ -58,12 +65,13 @@ def plot_trigger_examples(x_clean, x_triggered, labels, class_names, n=8, title=
     return fig
 
 
-def plot_panels(chart, xlabel, title=None, ylabel="rate", categorical_x=True, xlim=None, ncols=4, spread="range"):
+def plot_panels(chart, xlabel, title=None, ylabel="rate", categorical_x=True, xlim=None, ncols=4, spread="range",
+                ylim=(-0.03, 1.05)):
     """One panel per chart.panel, one line per chart.series through the mean over seeds. spread="range" shades the
     range over seeds (y_min to y_max); spread="std" shades one standard deviation either side of the mean (y_std).
     When every setting of a series has several seeds the spread is a band; when only some do, it is a vertical bar
     at those settings. categorical_x places the points at their index and labels the ticks with x_label; otherwise x
-    is numeric and each series is drawn as a path in row order."""
+    is numeric and each series is drawn as a path in row order. ylim=None lets the data set the y range."""
     if spread not in ("range", "std"):
         raise ValueError(f"spread must be 'range' or 'std', not {spread!r}")
     panels = list(dict.fromkeys(chart.panel))
@@ -89,13 +97,45 @@ def plot_panels(chart, xlabel, title=None, ylabel="rate", categorical_x=True, xl
             ax.set_xticks(ticks.x, ticks.x_label, fontsize=7)
         ax.set_title(name, color=INK, loc="left")
         ax.set_xlabel(xlabel)
-        ax.set_ylim(-0.03, 1.05)
+        if ylim:
+            ax.set_ylim(*ylim)
         if xlim:
             ax.set_xlim(*xlim)
     axes[0].set_ylabel(ylabel)
     legend = {label: handle for ax in axes for handle, label in zip(*ax.get_legend_handles_labels())}
     fig.legend(legend.values(), legend.keys(), loc="lower center", ncol=len(legend), fontsize=8,
                bbox_to_anchor=(0.5, -0.04))
+    if title:
+        fig.suptitle(title, x=0.01, ha="left", fontsize=11, color=INK)
+    fig.tight_layout()
+    return fig
+
+
+def plot_seed_points(points, title=None, ylabel="attack success rate", reference=None, ncols=4):
+    """One panel per points.panel and one column per points.x_label: a dot for every seed, the groups of points.group
+    side by side, and a bar at each group's mean. reference: {panel: y} draws the level of the models without a
+    backdoor as a dotted line."""
+    panels, groups, labels = (list(dict.fromkeys(points[column])) for column in ("panel", "group", "x_label"))
+    fig, axes = small_multiples(len(panels), ncols, panel_size=(3.6, 3.1))
+    for ax, name in zip(axes, panels):
+        if reference is not None:
+            ax.axhline(reference[name], label="Model without backdoor", **SERIES_STYLES["Model without backdoor"])
+        for i, group in enumerate(groups):
+            rows = points[(points.panel == name) & (points.group == group)]
+            color = SERIES_STYLES.get(group, dict(color=SERIES_COLORS[i % len(SERIES_COLORS)]))["color"]
+            offset = (i - (len(groups) - 1) / 2) * 0.3
+            ax.scatter(rows.x_label.map(labels.index) + offset, rows.y, s=28, color=color, alpha=0.85, edgecolor="white",
+                       linewidth=0.6, zorder=3, label=group)
+            means = rows.groupby("x_label", sort=False).y.mean()
+            centres = [labels.index(label) + offset for label in means.index]
+            ax.hlines(means.values, [c - 0.13 for c in centres], [c + 0.13 for c in centres], color=color, lw=2, zorder=2)
+        ax.set_xticks(range(len(labels)), labels, fontsize=7, rotation=30, ha="right")
+        ax.set_xlim(-0.6, len(labels) - 0.4)
+        ax.set_ylim(-0.03, 1.05)
+        ax.set_title(name, color=INK, loc="left")
+    axes[0].set_ylabel(ylabel)
+    legend = {label: handle for ax in axes for handle, label in zip(*ax.get_legend_handles_labels())}
+    fig.legend(legend.values(), legend.keys(), loc="lower center", ncol=len(legend), fontsize=8, bbox_to_anchor=(0.5, -0.05))
     if title:
         fig.suptitle(title, x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout()

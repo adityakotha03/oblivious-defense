@@ -45,7 +45,14 @@ def make_patch_trigger(image_shape, size=3, location="bottom_right", pattern="wh
     return Trigger(mask, full_pattern, f"patch-{pattern}-{size}x{size}-{location}")
 
 
+def no_trigger(image_shape):
+    """An empty mask: applying it changes nothing. Poisoning with it only relabels images to the target, which is the
+    matched control for what the patch itself adds."""
+    c, h, w = image_shape
+    return Trigger(torch.zeros(1, h, w), torch.zeros(c, h, w), "none")
+
+
 def build_trigger(trigger_cfg, image_shape):
     params = {k: v for k, v in trigger_cfg.items() if k != "type"}
-    builders = {"patch": make_patch_trigger}
+    builders = {"patch": make_patch_trigger, "none": no_trigger}
     return builders[trigger_cfg["type"]](tuple(image_shape), **params)
