@@ -1,8 +1,9 @@
 """Dirty-label, all-to-one data poisoning (Gu et al., 2017; Chen et al., 2017).
 
-A fraction `rate` of the attacker's training set (counted over the whole set, as in
-BackdoorBench) is replaced by triggered copies relabelled to `target`. Only images whose
-true label differs from the target are eligible, so every poisoned sample flips a label.
+A fraction `rate` of the attacker's training set, counted over the whole set, is replaced by triggered copies
+relabelled to `target`. Only images whose true label differs from the target are eligible, so every poisoned sample
+flips a label. BackdoorBench counts the rate the same way but draws the poisoned images from every class, the target
+included, so at the same rate about one in ten of its poisoned CIFAR-10 images keeps its label.
 """
 import torch
 
