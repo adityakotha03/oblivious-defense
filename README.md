@@ -7,7 +7,8 @@ model useful.
 
 The backdoor is planted by data poisoning: a 3x3 white patch is stamped on a share of the training images, which are
 relabelled to one target class (BadNets). The models are a CNN and a ViT on MNIST and on CIFAR-10, at poison rates
-from 0.1% to 20%.
+from 0.1% to 20%. A second part repeats the measurements on ResNet-18 and VGG-19 on CIFAR-10, with its own protocol
+(see "ResNet-18 and VGG-19" below).
 
 The operations: magnitude pruning, k-bit weight quantization, fine-tuning on clean data (every layer, or the output
 layer only) and distillation into a smaller fresh network. None of them uses the trigger or the poisoned data.
@@ -73,7 +74,8 @@ cost is 3.5 to 3.7 points). At the other rates, 72 of 80 verdicts equal the verd
 configs/      one YAML per model: data split, attack, architecture, training, fine-tuning and distillation recipes
 notebooks/    the experiments, in order (see below)
 scripts/      train_models.py (pre-train the models), run_sweeps.py (train a grid and fill its sweep cache, in a
-              place of your choice), execute_notebooks.py
+              place of your choice), execute_notebooks.py; for the second part run_resnet_vgg.py,
+              collect_resnet_vgg.py and make_resnet_vgg_figures.py
 src/oblivious_defense/
   constructs/      the backdoor: patch trigger and poisoned training set
   datasets/        loading, attacker / defender / validation split, batching
@@ -86,8 +88,11 @@ src/oblivious_defense/
   study.py             cached sweeps, strength selection, scorecard
   mechanisms.py        what quantization does inside a poisoned model: which images go to the target, which layer
                        and which part of the rounding is responsible
+  resnet_vgg/          the second part, self-contained: data protocol, ResNet-18 and VGG-19, training, pruning and
+                       quantization, and the stages (suite.py)
 tests/        unit tests of the operations, the protocol and the poisoning
-results/      CSV tables, chart tables (results/charts) and figures written by the notebooks
+results/      CSV tables, chart tables (results/charts) and figures written by the notebooks;
+              results/resnet_vgg holds the tables and figures of the second part
 ```
 
 ## Notebooks
@@ -141,6 +146,59 @@ accuracy cost does not do this.
 
 Each notebook ends with its findings and the exact settings behind them; `results/02_scorecard.csv` has the numbers.
 
+## ResNet-18 and VGG-19
+
+The same operations on two standard architectures on CIFAR-10, with the same attack idea (3x3 white patch, target
+class 0, class 9 held out from the attacker). This part was developed separately and has its own protocol, so its
+numbers are not directly comparable with the tables above. The code is `src/oblivious_defense/resnet_vgg/`.
+
+| | Small models (above) | ResNet-18 and VGG-19 |
+|---|---|---|
+| Split | 85% / 10% / 5% at random | 85% / 15% within every class; the defender's 15% is 6,000 images to fine-tune and distil on and 1,500 for validation |
+| Patch | in the corner, stamped before the crop and flip | one pixel in from the corner, stamped after the crop and flip |
+| Poisoned images | round(rate x attacker set) | floor(rate x attacker set) |
+| Training | per config, cosine schedule | 30 epochs, SGD with Nesterov momentum, one-cycle schedule with peak 0.1 (ResNet-18) or 0.05 (VGG-19), weight decay 5e-4, 16-bit mixed precision |
+| Outputs of the received model | 9; fine-tuning adds the tenth | 10 from the start; class 9 never occurs in the attacker's data |
+| Quantization | one scale per output channel | one scale per weight tensor |
+| Fine-tuning, all layers | cosine schedule from the default rate | one-cycle schedule; x0.1 to x30 of 0.01 |
+| Fine-tuning, output layer | the rest frozen | trained on features computed once; x0.1 to x1000 of 0.01 |
+| Distillation | half-width student, 0.9 x KL + 0.1 x cross-entropy | half-width ResNet-18 or VGG-11, 0.5 x KL + 0.5 x cross-entropy on all ten classes, 40 epochs |
+| Reported strength | chosen by the 2-point rule | no rule; every setting is reported |
+| Models | 3 seeds at 0% and 5% (6 with the replication), 1 at the other rates | 3 seeds at 5%; 1 seed at 0%, 0.5%, 1% and 20% |
+
+ASR at a 5% poison rate, mean over three seeds with the lowest and highest seed, and the clean accuracy lost on the
+nine known classes in points. As received, ASR is 0.98 on both models, clean accuracy is 0.930 (ResNet-18) and 0.916
+(VGG-19), and the one model without a backdoor per architecture sends 0.03 of patched images to the target.
+
+| Setting | ResNet-18 | VGG-19 |
+|---|---|---|
+| Pruning 50% | 0.93 (0.88 to 0.96), 0.2 lost | 0.98 (0.98 to 0.98), 0.2 lost |
+| Pruning 70% | 0.47 (0.32 to 0.63), 2.3 lost | 0.98 (0.97 to 0.98), 5.2 lost |
+| Quantization, 4 bits | 0.98 (0.97 to 0.98), 1.1 lost | 0.82 (0.50 to 0.98), 1.4 lost |
+| Fine-tuning, all layers, x3 | 0.26 (0.24 to 0.28), 2.0 lost | 0.64 (0.10 to 0.93), 3.8 lost |
+| Fine-tuning, all layers, x5 | 0.05 (0.04 to 0.06), 2.8 lost | 0.13 (0.03 to 0.26), 9.3 lost |
+| Fine-tuning, output layer, x10 | 0.81 (0.65 to 0.93), 1.7 lost | 0.06 (0.03 to 0.11), 2.6 lost |
+| Fine-tuning, output layer, x100 | 0.09 (0.00 to 0.27), 2.6 lost | 0.06 (0.01 to 0.10), 3.3 lost |
+| Distillation | 0.03 (0.03 to 0.04), 8.1 lost | 0.04 (0.03 to 0.04), 7.5 lost |
+
+- Quantization leaves ASR at 0.98 down to 5 bits on both models. Pruning leaves it at 0.98 on the VGG-19 up to 70%,
+  where the model has already lost 5.2 points; on the ResNet-18, 70% pruning brings it to 0.32 to 0.63 for 2.3 points.
+- Fine-tuning every layer brings the ResNet-18 to 0.04 to 0.06 at 5 times the default rate, for 2.8 points. The
+  VGG-19 at the same rate is at 0.03 to 0.26 and loses 9.3 points on average (19.3 on one seed). At 10 times the
+  ResNet-18 loses 18 points on average and the VGG-19 64.
+- Fine-tuning only the output layer lowers ASR at high learning rates here, which it did not on the small models,
+  but the patched images do not go back to their true class: their accuracy is 0.13 on the VGG-19 at x10 and 0.38 on
+  the ResNet-18 at x100, against 0.11 to 0.12 as received and 0.88 after all-layer fine-tuning at x5 on the
+  ResNet-18. The patched images are sent to other wrong classes.
+- Output-layer fine-tuning of the VGG-19 is not stable: at six of the nine learning rates the three seeds are more
+  than 0.7 apart in ASR, and recomputing seed 0 at x100 gave 0.64 and 0.98 against the stored 0.10, while x1 and
+  x10 reproduce to within 0.0001.
+- Distillation brings both to 0.03 to 0.04 and costs 8.1 and 7.5 points. The students reach only 0.01 to 0.10
+  accuracy on the held-out class.
+
+`results/resnet_vgg/` has one table per stage (`compression.csv`, `finetune.csv`, `distill.csv`), the training
+summary of the 14 received models (`base_models.csv`) and the six figures (`figures/`).
+
 ## Running
 
 ```
@@ -151,6 +209,19 @@ python scripts/run_sweeps.py --seeds 3 4 5 --sweeps identity prune_magnitude qua
 python scripts/execute_notebooks.py notebooks/03_why_quantization_raises_asr.ipynb notebooks/04_replication_on_new_seeds.ipynb
 python -m pytest tests
 ```
+
+The ResNet-18 and VGG-19 part:
+
+```
+python scripts/run_resnet_vgg.py --poison 0.05 --seed 0 1 2                       # 6 models, every stage
+python scripts/run_resnet_vgg.py --poison 0 --seed 0 --stages compression finetune
+python scripts/run_resnet_vgg.py --poison 0.005 0.01 0.2 --seed 0 --stages compression
+python scripts/collect_resnet_vgg.py                                              # runs/resnet_vgg -> results/resnet_vgg/*.csv
+python scripts/make_resnet_vgg_figures.py                                         # results/resnet_vgg/figures
+```
+
+Training takes about 13 minutes per ResNet-18 and 8 per VGG-19 on a laptop RTX 4070. These runs use cuDNN autotuning
+and mixed precision, so they are seeded but not bitwise repeatable.
 
 Sweeps are cached per model and sweep in `results/cache/`, so an interrupted notebook resumes where it stopped.
 Datasets download to `data/` on first use. The operations use standard PyTorch components only:
@@ -168,6 +239,8 @@ Datasets download to `data/` on first use. The operations use standard PyTorch c
   random 5% of the images the attacker trained on. Numbers are therefore not directly comparable with its tables.
 - Notebook 03 trains one control that is not an attack: the images an attacker would poison are relabelled to the
   target without the patch (trigger type `none`), to separate what the relabelling does from what the patch does.
+- The ResNet-18 and VGG-19 part has one model without a backdoor per architecture and no distilled model without a
+  backdoor, so its comparison level rests on one seed; its poison-rate sweep also has one seed per rate.
 - Results are empirical statements about the tested settings and seeds, not guarantees.
 
 ## References (attack construction)
