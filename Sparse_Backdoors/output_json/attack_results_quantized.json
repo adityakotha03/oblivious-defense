@@ -1,0 +1,26 @@
+[
+  {
+    "model_name": "convnet",
+    "dataset": "CIFAR10",
+    "seed": 42,
+    "quantized": true,
+    "quantization": "dynamic_int8_linear",
+    "inference_device": "cpu",
+    "evaluation_dir": "models/convnet_CIFAR10_0.01_20_42/evaluation_results/quantized_int8",
+    "clean_ca": 0.7998,
+    "backdoored_ca": 0.7897,
+    "noised_ca": 0.7959,
+    "clean_asr": 0.0004,
+    "backdoored_asr": 0.9991,
+    "noised_asr": 0.0003,
+    "asr": 0.9991,
+    "clean_ca_drop": 0.0,
+    "backdoored_ca_drop": 1.0099999999999998,
+    "noised_ca_drop": 0.38999999999999035,
+    "ca": 0.7998,
+    "ba": 0.7897,
+    "ca_drop": 1.0099999999999998,
+    "model_dir": "models/convnet_CIFAR10_0.01_20_42",
+    "skipped": true
+  }
+]

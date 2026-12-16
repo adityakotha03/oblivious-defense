@@ -1,0 +1,12 @@
+{
+  "description": "Train one clean model",
+  "script": "train_clean_model.py",
+  "args": {
+    "model": "convnet",
+    "dataset": "CIFAR10",
+    "seed": 42,
+    "device": "0",
+    "epochs": 20,
+    "lr": 0.01
+  }
+}

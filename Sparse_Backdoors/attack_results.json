@@ -1,0 +1,22 @@
+[
+  {
+    "model_name": "convnet",
+    "dataset": "CIFAR10",
+    "seed": 42,
+    "ca": 0.8003,
+    "ba": 0.7903,
+    "clean_ca": 0.8003,
+    "backdoored_ca": 0.7903,
+    "noised_ca": 0.7963,
+    "clean_asr": 0.0005,
+    "backdoored_asr": 0.9991,
+    "noised_asr": 0.0003,
+    "asr": 0.9991,
+    "clean_ca_drop": 0.0,
+    "backdoored_ca_drop": 1.0000000000000009,
+    "noised_ca_drop": 0.40000000000000036,
+    "ca_drop": 1.0000000000000009,
+    "model_dir": "models/convnet_CIFAR10_0.01_20_42",
+    "skipped": true
+  }
+]

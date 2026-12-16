@@ -1,0 +1,5 @@
+{
+  "description": "Existing pruned inference checks",
+  "script": "test_pruned_inference.py",
+  "args": {}
+}

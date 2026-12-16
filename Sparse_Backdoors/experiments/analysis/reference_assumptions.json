@@ -1,0 +1,7 @@
+{
+  "description": "Analyze clean-reference assumptions across original scope",
+  "script": "analyze_clean_reference_assumptions.py",
+  "args": {
+    "devices": "0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "description": "Patch triggers: 7 bit widths x 2 target classes",
+  "extends": "../profiles/attack.json",
+  "args": {
+    "spatial-mask": true
+  },
+  "grid": {
+    "quantize-bits": [
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      2
+    ],
+    "target-class": [
+      0,
+      1
+    ]
+  }
+}

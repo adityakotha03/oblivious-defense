@@ -1,0 +1,38 @@
+[
+  {
+    "model_name": "convnet",
+    "dataset": "CIFAR10",
+    "seed": 42,
+    "trigger_type": "patch",
+    "target_class": 1,
+    "evaluation_timestamp": "20261112_001722_847153",
+    "quantized": false,
+    "quantization": "none",
+    "quantization_bits": null,
+    "pruning": {
+      "function": "prune_magnitude",
+      "amount": 0.5,
+      "of_nonzero": false,
+      "scope": "all convolution, Linear, and attention weights"
+    },
+    "inference_device": "cpu",
+    "evaluation_dir": "models/convnet_CIFAR10_0.01_20_42/evaluation_results_patch_trigger_targlabel=1/pruned_magnitude_0.5",
+    "config_path": "models/convnet_CIFAR10_0.01_20_42/evaluation_results_patch_trigger_targlabel=1/pruned_magnitude_0.5/config.json",
+    "clean_ca": 0.7984,
+    "backdoored_ca": 0.7807,
+    "noised_ca": 0.7978,
+    "clean_asr": 0.0952,
+    "backdoored_asr": 0.3584,
+    "noised_asr": 0.0963,
+    "asr": 0.3584,
+    "clean_ca_drop": 0.0,
+    "backdoored_ca_drop": 1.770000000000005,
+    "noised_ca_drop": 0.060000000000004494,
+    "ca": 0.7984,
+    "ba": 0.7807,
+    "ca_drop": 1.770000000000005,
+    "model_dir": "models/convnet_CIFAR10_0.01_20_42",
+    "skipped": true,
+    "trigger_eps": 0.09411764705882353
+  }
+]

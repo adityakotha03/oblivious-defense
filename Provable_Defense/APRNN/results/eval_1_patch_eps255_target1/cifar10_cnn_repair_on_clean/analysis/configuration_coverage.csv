@@ -1,0 +1,11 @@
+n,k,3.0,1000.0
+1,7,saved,saved
+1,9,saved,not saved
+10,7,not saved,not saved
+10,9,saved,not saved
+25,7,saved,not saved
+25,9,not saved,not saved
+50,7,saved,not saved
+50,9,not saved,not saved
+1000,7,not saved,not saved
+1000,9,saved,not saved

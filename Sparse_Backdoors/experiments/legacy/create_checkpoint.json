@@ -1,0 +1,8 @@
+{
+  "description": "Legacy single-checkpoint attack; supply --set model=PATH",
+  "script": "create_backdoored_model.py",
+  "args": {},
+  "required_args": [
+    "model"
+  ]
+}

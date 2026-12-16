@@ -1,0 +1,2 @@
+n,k,bound_low,bound_high,clean_change_pp,asr_change_pp,delta_l2_low,delta_l2_high,delta_l2_change
+10,9,3.0,6.0,0.0,0.0,0.8368206352433802,0.8369464703424209,0.00012583509904062762

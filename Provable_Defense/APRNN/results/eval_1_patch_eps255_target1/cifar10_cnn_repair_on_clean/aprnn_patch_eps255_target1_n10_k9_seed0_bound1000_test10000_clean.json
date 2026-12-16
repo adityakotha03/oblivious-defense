@@ -1,0 +1,60 @@
+{
+  "network": "cifar10_cnn",
+  "tool": "aprnn",
+  "variant": "patch_eps255_target1",
+  "repair_mode": "pointwise",
+  "repair_inputs": "clean",
+  "k": 9,
+  "npoints": 10,
+  "seed": 0,
+  "repair_bound": 1000.0,
+  "total_repair_images": 10,
+  "repair_seconds": 0.28373203304363415,
+  "repair_accuracy": 1.0,
+  "repair_split": "train",
+  "evaluation_split": "test",
+  "repair_dataset_indices": [
+    36044,
+    49165,
+    37807,
+    11341,
+    6091,
+    16904,
+    36293,
+    28026,
+    24681,
+    17849
+  ],
+  "original_training_indices": [
+    36044,
+    49165,
+    37807,
+    11341,
+    6091,
+    16904,
+    36293,
+    28026,
+    24681,
+    17849
+  ],
+  "before": {
+    "samples": 10000,
+    "clean_accuracy": 0.7602,
+    "triggered_accuracy": 0.1,
+    "asr_all": 1.0,
+    "asr_non_target": 1.0
+  },
+  "after": {
+    "samples": 10000,
+    "clean_accuracy": 0.7511,
+    "triggered_accuracy": 0.1,
+    "asr_all": 1.0,
+    "asr_non_target": 1.0
+  },
+  "clean_drawdown": 0.009099999999999997,
+  "checkpoint": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_clean/aprnn_patch_eps255_target1_n10_k9_seed0_bound1000_test10000_clean.pth",
+  "parameter_delta_l2": 4.065770536970688,
+  "parameter_l2_before": 29.48412782559514,
+  "parameter_l2_after": 29.78548119371212,
+  "parameter_count": 1684426
+}

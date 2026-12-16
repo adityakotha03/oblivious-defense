@@ -1,0 +1,12 @@
+{
+  "script": "run_attack_and_detection.py",
+  "args": {
+    "model": "convnet",
+    "dataset": "CIFAR10",
+    "seed": 42,
+    "devices": "0",
+    "workers-per-gpu": 1,
+    "target-class": 1,
+    "phase": "create"
+  }
+}

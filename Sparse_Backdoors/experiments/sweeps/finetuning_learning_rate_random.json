@@ -1,0 +1,13 @@
+{
+  "description": "Classifier-only LR sweep for the full-image random trigger, target label 1",
+  "extends": "../profiles/finetuning.json",
+  "args": {
+    "target-class": 1,
+    "train-layers": "classifier",
+    "checkpoint": "{root}/models/convnet_CIFAR10_0.01_20_42/CIFAR10_dense_backdoored.pt"
+  },
+  "grid": {
+    "lr": [0.1, 1, 10, 30, 100]
+  },
+  "requires": ["{checkpoint}"]
+}

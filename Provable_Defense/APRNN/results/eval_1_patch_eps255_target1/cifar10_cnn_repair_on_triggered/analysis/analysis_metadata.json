@@ -1,0 +1,87 @@
+{
+  "generated_utc": "2026-12-12T06:31:08+00:00",
+  "variant": "patch_eps255_target1",
+  "mode": "pointwise",
+  "seed": 0,
+  "test_samples": 10000,
+  "n_sweep_bound": 3.0,
+  "selected_runs": 17,
+  "source_files": [
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n1000_k7_seed0_bound3_test10000.json",
+      "sha256": "88549be8282b6f6afdcac2af5d8f22527cc7f91fe9bb692a4ded2a95d1666057"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n1000_k9_seed0_bound3_test10000.json",
+      "sha256": "445cb99c3150f3a2df2b13196b6d2446d4b761f5979b84ddde47a093e8438367"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n10_k9_seed0_bound1000_test10000.json",
+      "sha256": "aef2322d59ee9cff8aa968b9936fcfc005e5e56c327b46cc349d48f73d8af2d0"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n10_k9_seed0_bound3_test10000.json",
+      "sha256": "800160012a8316bfc6456e9b3f8cbb974baf88bfebd0a78254e0ffa8dc87a0b4"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n10_k9_seed0_bound6_test10000.json",
+      "sha256": "1b46a116037ca175ae9c3fb245a2cc2749af49d0f317f91d2e28583325729d10"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n1_k7_seed0_bound1000_test10000.json",
+      "sha256": "6970a5689eaaa197e4e7f0dff0c2db3f3209dae9b29a6ff22d1eb1c3f7d480ef"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n1_k7_seed0_bound3_test10000.json",
+      "sha256": "fa22cac42eafea11b93eaa8b000ff734f445a681fb30e9154878d7377a377fad"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n1_k9_seed0_bound1000_test10000.json",
+      "sha256": "7de8e41cf70961d68a3b4b81afacfe31c89f5b288ac46bf45a4d31602b37709d"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n1_k9_seed0_bound3_test10000.json",
+      "sha256": "c6e5d4083cb5eb2f93722ffe084b2e7a79328f276917893617fc55fb0080e4cd"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n25_k7_seed0_bound1000_test10000.json",
+      "sha256": "8961c79bf6729033f9ee728c8a34ff6012587e376f2e155e4fe596d0fc83fe54"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n25_k7_seed0_bound3_test10000.json",
+      "sha256": "e42cab31ce60caf97c41c0fc3bcf9b7fc304cb2163ccf652614758064c27faf5"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n500_k9_seed0_bound1000_test10000.json",
+      "sha256": "cced48cda9b48842c9ce81054b2fa019c4c936309d7829de09511f784e2ce543"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n500_k9_seed0_bound3_test10000.json",
+      "sha256": "2d475c92814b845ea940aa31c161b7c1ba2f6b9b029446566a7dee7274fa3bc3"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n50_k7_seed0_bound1000_test10000.json",
+      "sha256": "f9a3411704c93f97a329fb07998cd2c2c7956c4cf59a61c40495ecdd742ffe45"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n50_k7_seed0_bound3_test10000.json",
+      "sha256": "9c91c072884f7da0f59e2a483eac51f6070ddaf3abf99c4e2502d35de2c45680"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n50_k9_seed0_bound1000_test10000.json",
+      "sha256": "b251194488326a4d5c9e5a9037d748682bf01428c41f63d789099001d7e0e716"
+    },
+    {
+      "source": "results/eval_1_patch_eps255_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_eps255_target1_n50_k9_seed0_bound3_test10000.json",
+      "sha256": "0b6c9d2c502c84520291b2034bf1d7d73a9b8691a680b5112ef527754c4da3ca"
+    }
+  ],
+  "versions": {
+    "python": "3.15.2",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "matplotlib": "3.11.2"
+  },
+  "delta_l2_definition": "sqrt(sum((parameter_after - parameter_before)**2)); all weights and biases",
+  "notes": "JSON analysis only; no solver/model execution; no averaging across seeds"
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Existing masked trigger checks",
+  "script": "test_masked_trigger.py",
+  "args": {}
+}

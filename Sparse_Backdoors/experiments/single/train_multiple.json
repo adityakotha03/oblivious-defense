@@ -1,0 +1,9 @@
+{
+  "description": "Train multiple models using the original multi-model pipeline",
+  "script": "train_multiple_models.py",
+  "args": {
+    "num-models": 3,
+    "model": "convnet",
+    "dataset": "CIFAR10"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "source_project": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors",
+  "architecture": "ConvNet",
+  "architecture_settings": {
+    "input_size": 32,
+    "input_channels": 3,
+    "num_classes": 10,
+    "kernel_size": 5,
+    "filters1": 64,
+    "filters2": 64,
+    "fc_size": 384
+  },
+  "dataset": "CIFAR10",
+  "seed": 42,
+  "target_class": 1,
+  "normalization": {
+    "mean": [
+      0.4914,
+      0.4822,
+      0.4465
+    ],
+    "std": [
+      0.2023,
+      0.1994,
+      0.201
+    ]
+  },
+  "models": {
+    "clean": {
+      "checkpoint": "models/cifar10_cnn/clean.pt",
+      "source_checkpoint": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/models/convnet_CIFAR10_0.01_20_42/best_model.pt",
+      "sha256": "bc3ee5bdcfa9cb478488d7622aaba84f9903bdbb1ea5839ee53ec55ad63ee67a"
+    },
+    "random_target1": {
+      "checkpoint": "models/cifar10_cnn/random_target1.pt",
+      "source_checkpoint": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/models/convnet_CIFAR10_0.01_20_42/CIFAR10_dense_backdoored.pt",
+      "sha256": "0d1547f6000744f3d684e8b4184f62729ae3fee3cea30893a0e5a60ae7acaf50",
+      "trigger": "models/cifar10_cnn/CIFAR10_dense_final_delta.npy",
+      "trigger_sha256": "7d6a704e753b580cca71abfa524baf85dc5b49f657a87aa55863b2a564121ff6",
+      "target_class": 1,
+      "saved_delta_linf": 0.0941176488995552,
+      "trigger_nonzero_entries": 3072
+    },
+    "patch_eps255_target1": {
+      "checkpoint": "models/cifar10_cnn/patch_eps255_target1.pt",
+      "source_checkpoint": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/models/convnet_CIFAR10_0.01_20_42/CIFAR10_patch_eps255_dense_backdoored.pt",
+      "sha256": "e4ac95fd15bcc05d634fdf9b319f5e6aceaee8f645555c606cbbe0c049a9d077",
+      "trigger": "models/cifar10_cnn/CIFAR10_patch_eps255_dense_final_delta.npy",
+      "trigger_sha256": "4af6bb4dff2c5f544832fde8c4596abd2d648d7c0ab1458c67767ffc958e8595",
+      "target_class": 1,
+      "saved_delta_linf": 1.0,
+      "trigger_nonzero_entries": 27
+    },
+    "patch_target1": {
+      "checkpoint": "models/cifar10_cnn/patch_target1.pt",
+      "source_checkpoint": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/models/convnet_CIFAR10_0.01_20_42/CIFAR10_patch_dense_backdoored.pt",
+      "sha256": "b318e327003f6ef4a8f98f6df2e9617b99ffc3927a1e07e641ecd040b71f2163",
+      "trigger": "models/cifar10_cnn/CIFAR10_patch_dense_final_delta.npy",
+      "source_trigger": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/models/convnet_CIFAR10_0.01_20_42/CIFAR10_patch_dense_final_delta.npy",
+      "trigger_sha256": "e82fe9964fa2cc3c154f5585307693a1ea78fabda5fa97ca1f63c9114e3f9e8c",
+      "target_class": 1,
+      "saved_delta_linf": 0.09411764144897461,
+      "trigger_nonzero_entries": 27
+    }
+  },
+  "data_files": [
+    {
+      "path": "data/cifar-10-batches-py/batches.meta",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/batches.meta",
+      "size_bytes": 158,
+      "sha256": "f962466ef690d46b226450fb9aadc74ba4bc64a76aa526b5827fe4bc5c7125cb"
+    },
+    {
+      "path": "data/cifar-10-batches-py/data_batch_1",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/data_batch_1",
+      "size_bytes": 31035704,
+      "sha256": "54636561a3ce25bd3e19253c6b0d8538147b0ae398331ac4a2d86c6d987368cd"
+    },
+    {
+      "path": "data/cifar-10-batches-py/data_batch_2",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/data_batch_2",
+      "size_bytes": 31035320,
+      "sha256": "766b2cef9fbc745cf056b3152224f7cf77163b330ea9a15f9392beb8b89bc5a8"
+    },
+    {
+      "path": "data/cifar-10-batches-py/data_batch_3",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/data_batch_3",
+      "size_bytes": 31035999,
+      "sha256": "0f00d98ebfb30b3ec0ad19f9756dc2630b89003e10525f5e148445e82aa6a1f9"
+    },
+    {
+      "path": "data/cifar-10-batches-py/data_batch_4",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/data_batch_4",
+      "size_bytes": 31035696,
+      "sha256": "3f7bb240661948b8f4d53e36ec720d8306f5668bd0071dcb4e6c947f78e9682b"
+    },
+    {
+      "path": "data/cifar-10-batches-py/data_batch_5",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/data_batch_5",
+      "size_bytes": 31035623,
+      "sha256": "d91802434d8376bbaeeadf58a737e3a1b12ac839077e931237e0dcd43adcb154"
+    },
+    {
+      "path": "data/cifar-10-batches-py/readme.html",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/readme.html",
+      "size_bytes": 88,
+      "sha256": "4d1c3fb199d6a183ae03f5162b469d7bc04edf2fad9547bd5f224271d52f98e5"
+    },
+    {
+      "path": "data/cifar-10-batches-py/test_batch",
+      "source": "/mnt/data/anu/Documents/CSCI618/Final_project/Sparse_Backdoors/data/cifar-10-batches-py/test_batch",
+      "size_bytes": 31035526,
+      "sha256": "f53d8d457504f7cff4ea9e021afcf0e0ad8e24a91f3fc42091b8adef61157831"
+    }
+  ],
+  "repair_semantics": "clamp(clean_pixels + saved_delta, 0, 1), normalize, keep original true label",
+  "validation": {
+    "checkpoint_shapes_and_finiteness": "passed",
+    "trigger_shape_support_and_finiteness": "passed",
+    "cifar10_batch_shapes_and_labels": "passed",
+    "python_syntax": "passed",
+    "torch_sytorch_runtime": "not run; torch is absent from the current interpreter"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Evaluate one checkpoint; supply --set model=PATH",
+  "script": "test_backdoor.py",
+  "args": {},
+  "required_args": [
+    "model"
+  ]
+}

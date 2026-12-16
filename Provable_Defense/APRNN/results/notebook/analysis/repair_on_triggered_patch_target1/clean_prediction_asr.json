@@ -1,0 +1,298 @@
+{
+  "definition": "P(f_stage(trigger(x)) == target | f_clean_pt(x) != target)",
+  "reference_checkpoint": "models/cifar10_cnn/clean.pt",
+  "inference_device": "cuda",
+  "target_class": 1,
+  "provenance": {
+    "/mnt/data/anu/Documents/CSCI618/APRNN/models/cifar10_cnn/manifest.json": "aa73467c11a370a52e1966255cbfc98ae289e7e87cbabb23fc5ebe97c3f304c4",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/models/cifar10_cnn/clean.pt": "bc3ee5bdcfa9cb478488d7622aaba84f9903bdbb1ea5839ee53ec55ad63ee67a",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/data/cifar-10-batches-py/test_batch": "f53d8d457504f7cff4ea9e021afcf0e0ad8e24a91f3fc42091b8adef61157831",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/experiments/cifar10_cnn/models.py": "9ef4e25199a8cfc5a7e6d5f9d959a2344907018456e12ad075260f1cad24d8d0",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/experiments/cifar10_cnn/datasets.py": "4d8210bc2565e3ea9df3e5e6655a88c98cbf3e3eb85696eeae87ecaddc259d65",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/models/cifar10_cnn/patch_target1.pt": "b318e327003f6ef4a8f98f6df2e9617b99ffc3927a1e07e641ecd040b71f2163",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/models/cifar10_cnn/CIFAR10_patch_dense_final_delta.npy": "e82fe9964fa2cc3c154f5585307693a1ea78fabda5fa97ca1f63c9114e3f9e8c",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/notebook/clean_prediction_asr.py": "2d6a72b46ad420b2ab90a13138caca88aeae0cfd09cdbe6039f968c5456ba54f",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n10_k9_seed0_bound3_test10000.json": "af4e524bb11839e4ecfe7371ea7dc6b5295a75b568605e1a072c1960525de482",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n10_k9_seed0_bound6_test10000.json": "12893aeb696fb17e86c760ee183db807894e42208105156e8f4c7f383c9c100e",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n1_k7_seed0_bound3_test10000.json": "5a497db9b5c8848f020625a9428f1951afc90f4e46379bdbb3ee3f9ab353d675",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n1_k9_seed0_bound3_test10000.json": "509a7cd779a4c7e26760644f82384eb32d110bcf85a2b6d031cf57ab8dcd6a0b",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n25_k7_seed0_bound3_test10000.json": "517b3edc4f30be6088ca78b998a932e3c54b75281a96ab8c5781ae5a63d850c9",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n500_k9_seed0_bound3_test10000.json": "f0017ef4d19df2e68ab36dc3de0870517e80a702e822d40706be842ceb971f9b",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n50_k7_seed0_bound3_test10000.json": "a5b99b58638532760fb1972d457ce4b87428ad8e97033d2ab9d483c41b52ba0c",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n50_k9_seed0_bound3_test10000.json": "e3d6fc9ea9ef5718a36ba4b012bb13cf239830a50c755d45314c66fcc24b179f",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n10_k9_seed0_bound3_test10000.pth": "d91a37d49f1c1847f126aac3b2a20db881d537b9e5ba23025d1514d8893a9351",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n10_k9_seed0_bound6_test10000.pth": "976f89b245bb97a24c47a649c59ad9eda18b125e65539fd24d20f51a4de519d9",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n1_k7_seed0_bound3_test10000.pth": "06545dac124e589ef1276587d81d588b84fad421b17207e5470ab8be7eda87a9",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n1_k9_seed0_bound3_test10000.pth": "f8817ee945ce8e3b4f241b1d70136b36a2246f2813cc198a36848feed516a46d",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n25_k7_seed0_bound3_test10000.pth": "eee9e4db36d41f346d116e229990894adcf04821e5f6415119d4b2d36bd24998",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n500_k9_seed0_bound3_test10000.pth": "582fed19543da5e5af07a630e03d648de429c36200729095d42ee8ad1e1bebe0",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n50_k7_seed0_bound3_test10000.pth": "40851366f541ace79955d9bcfd3bc69b6e0e367923aa976eac42534c1cfa677d",
+    "/mnt/data/anu/Documents/CSCI618/APRNN/results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n50_k9_seed0_bound3_test10000.pth": "75ad41e31beecfb37fb27e965813fdd72b7593f3db44e4b2cac8421c8b12814a"
+  },
+  "runs": {
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n10_k9_seed0_bound3_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.2639088596394204,
+        "hits": 2386,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7715555555555556,
+          "triggered_accuracy": 0.5587777777777778,
+          "asr_all": 0.26755555555555555,
+          "asr_clean_prediction_non_target": 0.26171262048867966
+        }
+      }
+    },
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n10_k9_seed0_bound6_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.2639088596394204,
+        "hits": 2386,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7715555555555556,
+          "triggered_accuracy": 0.5587777777777778,
+          "asr_all": 0.26755555555555555,
+          "asr_clean_prediction_non_target": 0.26171262048867966
+        }
+      }
+    },
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n1_k7_seed0_bound3_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        }
+      }
+    },
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n1_k9_seed0_bound3_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        }
+      }
+    },
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n25_k7_seed0_bound3_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.23581462227629688,
+        "hits": 2132,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7592222222222222,
+          "triggered_accuracy": 0.5581111111111111,
+          "asr_all": 0.23866666666666667,
+          "asr_clean_prediction_non_target": 0.23380407980273482
+        }
+      }
+    },
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n500_k9_seed0_bound3_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.14522729786528038,
+        "hits": 1313,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.6625555555555556,
+          "triggered_accuracy": 0.5938888888888889,
+          "asr_all": 0.14555555555555555,
+          "asr_clean_prediction_non_target": 0.14156018829858777
+        }
+      }
+    },
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n50_k7_seed0_bound3_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.21258710319654905,
+        "hits": 1922,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7657777777777778,
+          "triggered_accuracy": 0.5855555555555556,
+          "asr_all": 0.2147777777777778,
+          "asr_clean_prediction_non_target": 0.21116341627437793
+        }
+      }
+    },
+    "results/eval_1_patch_target1/cifar10_cnn_repair_on_triggered/aprnn_patch_target1_n50_k9_seed0_bound3_test10000.json": {
+      "before": {
+        "asr": 0.26877557792279616,
+        "hits": 2430,
+        "samples": 9041
+      },
+      "after": {
+        "asr": 0.1683442097113151,
+        "hits": 1522,
+        "samples": 9041
+      },
+      "test_samples": 10000,
+      "clean_target_predictions": 959,
+      "true_target_labels": 1000,
+      "without_true_target": {
+        "before": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7724444444444445,
+          "triggered_accuracy": 0.5551111111111111,
+          "asr_all": 0.27255555555555555,
+          "asr_clean_prediction_non_target": 0.2665321676754091
+        },
+        "after": {
+          "samples": 9000,
+          "prediction_filtered_samples": 8922,
+          "clean_accuracy": 0.7351111111111112,
+          "triggered_accuracy": 0.5951111111111111,
+          "asr_all": 0.16944444444444445,
+          "asr_clean_prediction_non_target": 0.16610625420309347
+        }
+      }
+    }
+  }
+}

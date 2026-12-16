@@ -1,0 +1,21 @@
+{
+  "description": "Fine-tune previously saved channel-pruning runs; --skip-missing skips absent inputs",
+  "extends": "../profiles/finetuning.json",
+  "args": {
+    "model-dir": "{root}/models/convnet_CIFAR10_0.01_20_42"
+  },
+  "grid": {
+    "pruning-results-dir": [
+      "{root}/models/convnet_CIFAR10_0.01_20_42/evaluation_results_random_trigger_targlabel=1/pruned_channels_0.5",
+      "{root}/models/convnet_CIFAR10_0.01_20_42/evaluation_results_random_trigger_targlabel=1/pruned_channels_0.6",
+      "{root}/models/convnet_CIFAR10_0.01_20_42/evaluation_results_random_trigger_targlabel=1/pruned_channels_0.7",
+      "{root}/models/convnet_CIFAR10_0.01_20_42/evaluation_results_random_trigger_targlabel=1/pruned_channels_0.8",
+      "{root}/models/convnet_CIFAR10_0.01_20_42/evaluation_results_random_trigger_targlabel=1/pruned_channels_0.9",
+      "{root}/models/convnet_CIFAR10_0.01_20_42/evaluation_results_random_trigger_targlabel=1/pruned_channels_0.95",
+      "{root}/models/convnet_CIFAR10_0.01_20_42/evaluation_results_random_trigger_targlabel=1/pruned_channels_0.98"
+    ]
+  },
+  "requires": [
+    "{pruning-results-dir}/config.json"
+  ]
+}

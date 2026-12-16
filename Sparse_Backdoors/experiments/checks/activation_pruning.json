@@ -1,0 +1,5 @@
+{
+  "description": "Existing activation pruning checks",
+  "script": "test_activation_pruning.py",
+  "args": {}
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Create/evaluate a random-trigger backdoor",
+  "extends": "../profiles/attack.json",
+  "args": {}
+}

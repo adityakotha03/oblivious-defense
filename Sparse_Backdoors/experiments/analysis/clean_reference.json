@@ -1,0 +1,7 @@
+{
+  "description": "Compare clean/noised/backdoored models across original scope",
+  "script": "run_clean_reference_comparison.py",
+  "args": {
+    "devices": "0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Legacy weight copy: actually channel pruning with random triggers",
+  "extends": "../profiles/attack.json",
+  "args": {},
+  "grid": {
+    "prune_channels_amount": [
+      0.95,
+      0.98
+    ]
+  }
+}

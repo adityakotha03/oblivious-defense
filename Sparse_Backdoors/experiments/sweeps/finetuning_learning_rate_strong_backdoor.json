@@ -1,0 +1,23 @@
+{
+  "description": "Patch EPS-255 classifier-only fine-tuning LR sweep: 0.1 x [1, 10, 100, 300, 1000]",
+  "extends": "../single/finetuning.json",
+  "args": {
+    "target-class": 1,
+    "train-layers": "classifier",
+    "spatial-mask": true,
+    "eps": 255,
+    "checkpoint": "{root}/models/convnet_CIFAR10_0.01_20_42/CIFAR10_patch_eps255_dense_backdoored.pt"
+  },
+  "grid": {
+    "lr": [
+      0.1,
+      1,
+      10,
+      30,
+      100
+    ]
+  },
+  "requires": [
+    "{checkpoint}"
+  ]
+}

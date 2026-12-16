@@ -1,0 +1,15 @@
+{
+  "description": "Legacy weight-named sweep: actually channel pruning with patch triggers",
+  "extends": "../profiles/attack.json",
+  "args": {
+    "spatial-mask": true
+  },
+  "grid": {
+    "prune_channels_amount": [
+      0.8,
+      0.9,
+      0.95,
+      0.98
+    ]
+  }
+}

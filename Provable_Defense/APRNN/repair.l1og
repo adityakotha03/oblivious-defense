@@ -1,0 +1,12 @@
+/aprnn_pldi23/external/python_venv/3.9.7/lib/python3.9/site-packages/torch/functional.py:568: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at  ../aten/src/ATen/native/TensorShape.cpp:2228.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+usage: run.py [-h] --eval {1,2,3,4,5,6,7,8} [--tool {aprnn,prdnn,lookup,all}]
+              [--net {all,3x100,9x100,9x200,resnet152,vgg19,n29,cifar10_cnn}]
+              [--device DEVICE] [--use_artifact] [--rerun] [--norun]
+              [--npoints NPOINTS]
+              [--variant {random_target1,patch_eps255_target1}] [--k {7,9}]
+              [--seed SEED] [--limit LIMIT] [--batch-size BATCH_SIZE]
+              [--repair-bound REPAIR_BOUND] [--output-dir OUTPUT_DIR]
+              [--repair-mode {pointwise,polytope}]
+              [--repair-indices REPAIR_INDICES] [--max-vertices MAX_VERTICES]
+run.py: error: CIFAR-10 --npoints must be in 1..5000 per class for polytope repair or 1..45000 total for pointwise repair.

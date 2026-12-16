@@ -1,0 +1,5 @@
+{
+  "description": "Existing quantized inference checks",
+  "script": "test_quantized_inference.py",
+  "args": {}
+}

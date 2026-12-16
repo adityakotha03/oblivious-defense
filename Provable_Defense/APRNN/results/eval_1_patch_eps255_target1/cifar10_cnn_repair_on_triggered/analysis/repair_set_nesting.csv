@@ -1,0 +1,6 @@
+k,bound,saved_n,nested_repair_sets
+7,3.0,"1, 25, 50, 1000",True
+7,1000.0,"1, 25, 50",True
+9,3.0,"1, 10, 50, 500, 1000",True
+9,6.0,10,one run only
+9,1000.0,"1, 10, 50, 500",True

@@ -1,0 +1,12 @@
+{
+  "description": "Legacy copy-copy: global weight pruning with random triggers",
+  "extends": "../profiles/attack.json",
+  "args": {},
+  "grid": {
+    "prune_weight_amount": [
+      0.9,
+      0.95,
+      0.98
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Existing finetuning defense checks",
+  "script": "test_finetuning_defense.py",
+  "args": {}
+}

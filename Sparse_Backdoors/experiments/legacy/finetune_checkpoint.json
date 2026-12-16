@@ -1,0 +1,8 @@
+{
+  "description": "Legacy checkpoint fine-tuning; supply --set model=PATH",
+  "script": "finetune_backdoored_model.py",
+  "args": {},
+  "required_args": [
+    "model"
+  ]
+}

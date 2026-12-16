@@ -1,0 +1,4 @@
+{
+  "description": "Fine-tune a random-trigger ConvNet/CIFAR10 checkpoint",
+  "extends": "../profiles/finetuning.json"
+}

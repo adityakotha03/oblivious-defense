@@ -1,0 +1,5 @@
+{
+  "description": "Existing e2e checks (trains models)",
+  "script": "test_e2e.py",
+  "args": {}
+}
