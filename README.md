@@ -75,8 +75,7 @@ configs/      one YAML per model: data split, attack, architecture, training, fi
 notebooks/    the experiments, in order (see below)
 scripts/      train_models.py (pre-train the models), run_sweeps.py (train a grid and fill its sweep cache, in a
               place of your choice), execute_notebooks.py; for the second part run_resnet_vgg.py,
-              collect_resnet_vgg.py and make_resnet_vgg_figures.py; make_paper_figures.py draws the paper's
-              figures from both parts
+              collect_resnet_vgg.py and make_resnet_vgg_figures.py
 src/oblivious_defense/
   constructs/      the backdoor: patch trigger and poisoned training set
   datasets/        loading, attacker / defender / validation split, batching
@@ -225,7 +224,6 @@ python scripts/run_resnet_vgg.py --poison 0.005 0.01 0.2 --seed 0 --stages compr
 python scripts/run_resnet_vgg.py --poison 0.05 --seed 0 1 2 --stages margins     # logit margins under compression
 python scripts/collect_resnet_vgg.py                                              # runs/resnet_vgg -> results/resnet_vgg/*.csv
 python scripts/make_resnet_vgg_figures.py                                         # results/resnet_vgg/figures
-python scripts/make_paper_figures.py                                              # the paper's figures, both parts
 ```
 
 Training takes about 13 minutes per ResNet-18 and 8 per VGG-19 on a laptop RTX 4070. These runs use cuDNN autotuning

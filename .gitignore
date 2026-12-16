@@ -7,4 +7,3 @@ runs/
 results/cache/*.lock
 logs/
 tmp/
-results/paper_figures/
