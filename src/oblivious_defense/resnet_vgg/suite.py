@@ -259,4 +259,44 @@ def run_distillation(ctx, model, *, epochs=40, student_arch=None):
     return [measure(ctx, student, "distillation", 1, student_arch=arch)]
 
 
-STAGES = {"compression": run_compression, "finetune": run_finetuning, "distill": run_distillation}
+def margin_statistics(ctx, model, *, sample=4000):
+    """How far clean inputs sit from the target class, and how hard the patch pushes them towards it, on a fixed
+    sample of test images of the known non-target classes. This is analysis: it uses the trigger, no operation does.
+
+    clean_margin: true-class logit minus target logit on the clean image. trigger_push: how much the patch lowers
+    that difference. A patched image goes to the target roughly when the push exceeds the margin."""
+    protocol = ctx.protocol
+    labels = ctx.test_labels
+    eligible = labels != protocol.target_class
+    if protocol.held_out_class is not None:
+        eligible &= labels != protocol.held_out_class
+    rows = torch.nonzero(eligible).flatten()
+    rows = rows[torch.randperm(len(rows), generator=torch.Generator().manual_seed(ctx.seed))[:sample].to(rows.device)]
+    truth = labels[rows]
+    clean = predict(model, ctx.test_images, rows.cpu().numpy(), return_logits=True)
+    triggered = predict(model, ctx.test_images, rows.cpu().numpy(), trigger=protocol.trigger, return_logits=True)
+    index = torch.arange(len(rows), device=clean.device)
+    clean_margin = clean[index, truth] - clean[:, protocol.target_class]
+    push = clean_margin - (triggered[index, truth] - triggered[:, protocol.target_class])
+    counts = torch.bincount(predict(model, ctx.test_images), minlength=clean.shape[1])
+    return {"clean_margin_mean": float(clean_margin.mean()), "clean_margin_median": float(clean_margin.median()),
+            "trigger_push_mean": float(push.mean()), "trigger_push_median": float(push.median()),
+            "push_exceeds_margin": float((push > clean_margin).float().mean()),
+            "logit_scale": float(clean.std(dim=1).mean()),
+            "default_class": int(counts.argmax()), "default_class_share": float(counts.max() / counts.sum())}
+
+
+def run_margins(ctx, model):
+    """The compression settings again, each with the margin statistics of the edited model."""
+    rows = [measure(ctx, model, "none", 0, **margin_statistics(ctx, model))]
+    for amount in PRUNING_AMOUNTS:
+        candidate = magnitude_prune(model, amount)
+        rows.append(measure(ctx, candidate, "pruning", amount, **margin_statistics(ctx, candidate)))
+    for bits in QUANTIZATION_BITS:
+        candidate = quantize_weights(model, bits)
+        rows.append(measure(ctx, candidate, "quantization", bits, **margin_statistics(ctx, candidate)))
+    return rows
+
+
+STAGES = {"compression": run_compression, "finetune": run_finetuning, "distill": run_distillation,
+          "margins": run_margins}

@@ -75,7 +75,8 @@ configs/      one YAML per model: data split, attack, architecture, training, fi
 notebooks/    the experiments, in order (see below)
 scripts/      train_models.py (pre-train the models), run_sweeps.py (train a grid and fill its sweep cache, in a
               place of your choice), execute_notebooks.py; for the second part run_resnet_vgg.py,
-              collect_resnet_vgg.py and make_resnet_vgg_figures.py
+              collect_resnet_vgg.py and make_resnet_vgg_figures.py; make_paper_figures.py draws the paper's
+              figures from both parts
 src/oblivious_defense/
   constructs/      the backdoor: patch trigger and poisoned training set
   datasets/        loading, attacker / defender / validation split, batching
@@ -183,6 +184,10 @@ nine known classes in points. As received, ASR is 0.98 on both models, clean acc
 
 - Quantization leaves ASR at 0.98 down to 5 bits on both models. Pruning leaves it at 0.98 on the VGG-19 up to 70%,
   where the model has already lost 5.2 points; on the ResNet-18, 70% pruning brings it to 0.32 to 0.63 for 2.3 points.
+  The `margins` stage measures why: a patched image goes to the target roughly when the patch's push towards the
+  target exceeds the clean image's margin to it. On the ResNet-18, 70% pruning lowers the mean push from 35.7 to 9.1
+  while the mean margin only falls from 13.4 to 9.9; on the VGG-19 the push starts at 50.2 against a margin of 9.1 and
+  is still 9.8 against 4.0 at 70% (`results/resnet_vgg/margins.csv`, logit units, 4,000 test images per model).
 - Fine-tuning every layer brings the ResNet-18 to 0.04 to 0.06 at 5 times the default rate, for 2.8 points. The
   VGG-19 at the same rate is at 0.03 to 0.26 and loses 9.3 points on average (19.3 on one seed). At 10 times the
   ResNet-18 loses 18 points on average and the VGG-19 64.
@@ -196,8 +201,9 @@ nine known classes in points. As received, ASR is 0.98 on both models, clean acc
 - Distillation brings both to 0.03 to 0.04 and costs 8.1 and 7.5 points. The students reach only 0.01 to 0.10
   accuracy on the held-out class.
 
-`results/resnet_vgg/` has one table per stage (`compression.csv`, `finetune.csv`, `distill.csv`), the training
-summary of the 14 received models (`base_models.csv`) and the six figures (`figures/`).
+`results/resnet_vgg/` has one table per stage (`compression.csv`, `finetune.csv`, `distill.csv`, and `margins.csv`
+for the six models at 5%), the training summary of the 14 received models (`base_models.csv`) and the six figures
+(`figures/`).
 
 ## Running
 
@@ -216,8 +222,10 @@ The ResNet-18 and VGG-19 part:
 python scripts/run_resnet_vgg.py --poison 0.05 --seed 0 1 2                       # 6 models, every stage
 python scripts/run_resnet_vgg.py --poison 0 --seed 0 --stages compression finetune
 python scripts/run_resnet_vgg.py --poison 0.005 0.01 0.2 --seed 0 --stages compression
+python scripts/run_resnet_vgg.py --poison 0.05 --seed 0 1 2 --stages margins     # logit margins under compression
 python scripts/collect_resnet_vgg.py                                              # runs/resnet_vgg -> results/resnet_vgg/*.csv
 python scripts/make_resnet_vgg_figures.py                                         # results/resnet_vgg/figures
+python scripts/make_paper_figures.py                                              # the paper's figures, both parts
 ```
 
 Training takes about 13 minutes per ResNet-18 and 8 per VGG-19 on a laptop RTX 4070. These runs use cuDNN autotuning

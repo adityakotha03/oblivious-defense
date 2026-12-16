@@ -119,3 +119,6 @@ def test_every_stage_runs_end_to_end_on_cpu(tmp_path):
     assert rows[0]["transformation"] == "distillation" and rows[0]["student_arch"] == "resnet18_half"
     suite.save_rows(ctx, "distill", rows)
     assert suite.load_rows(ctx, "distill") == rows and suite.load_rows(ctx, "compression") is None
+    rows = suite.run_margins(ctx, model)
+    assert [row["transformation"] for row in rows] == ["none"] + ["pruning"] * 7 + ["quantization"] * 6
+    assert all(0 <= row["push_exceeds_margin"] <= 1 and "trigger_push_mean" in row for row in rows)

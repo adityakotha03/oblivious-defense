@@ -87,8 +87,9 @@ def _finish(model, history):
 
 
 @torch.no_grad()
-def predict(model, images, rows=None, *, trigger=None, batch_size=1000):
-    """Class predictions for uint8 images on the model's device, with the trigger applied if one is given."""
+def predict(model, images, rows=None, *, trigger=None, batch_size=1000, return_logits=False):
+    """Class predictions (or logits) for uint8 images on the model's device, with the trigger applied if one is
+    given."""
     model.eval()
     device = images.device
     cuda = device.type == "cuda"
@@ -102,7 +103,8 @@ def predict(model, images, rows=None, *, trigger=None, batch_size=1000):
         if cuda:
             batch = batch.contiguous(memory_format=torch.channels_last)
         with torch.autocast("cuda", dtype=torch.float16, enabled=cuda):
-            outputs.append(model(batch).argmax(1))
+            logits = model(batch)
+        outputs.append(logits.float() if return_logits else logits.argmax(1))
     return torch.cat(outputs)
 
 

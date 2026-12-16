@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from oblivious_defense.utils.paths import RESULTS_DIR, RUNS_DIR  # noqa: E402
 
-STAGES = ("compression", "finetune", "distill")
+STAGES = ("compression", "finetune", "distill", "margins")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

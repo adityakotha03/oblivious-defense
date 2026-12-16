@@ -23,7 +23,8 @@ if __name__ == "__main__":
     parser.add_argument("--arch", nargs="+", default=["resnet18", "vgg19"], choices=sorted(suite.STUDENTS))
     parser.add_argument("--poison", nargs="+", type=float, default=[0.0, 0.05])
     parser.add_argument("--seed", nargs="+", type=int, default=[0])
-    parser.add_argument("--stages", nargs="+", default=list(suite.STAGES), choices=sorted(suite.STAGES))
+    parser.add_argument("--stages", nargs="+", default=["compression", "finetune", "distill"],
+                        choices=sorted(suite.STAGES))
     parser.add_argument("--epochs", type=int, default=30, help="epochs of training for the received model")
     parser.add_argument("--device", default=str(default_device()))
     parser.add_argument("--runs-dir", default=str(suite.RUNS))
